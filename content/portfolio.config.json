@@ -536,7 +536,7 @@
       "height": 826
     },
     "tech": ["React Three Fiber", "Three.js", "WebRTC", "Firebase"],
-    "liveUrl": "https://www.chess.anandkris.com/",
+    "liveUrl": "https://www.wizchess.fun/",
     "schema": {
       "genre": "Interactive web experience"
     }
