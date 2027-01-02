@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { useEffect, useState } from "react";
 
 import {
@@ -10,6 +11,7 @@ import {
   orderedExperience,
   resumeData,
 } from "./content";
+import SectionTitle from "./SectionTitle";
 import PortfolioIcon from "./PortfolioIcon";
 import styles from "./PortfolioHome.module.scss";
 
@@ -43,18 +45,51 @@ function Employer({
 
   return (
     <article className={styles.employer} aria-labelledby={headingId}>
-      <header>
-        <h3 id={headingId}>{company.company}</h3>
-        <p>
-          {brand.kind === "client-lockup"
-            ? brand.qualifier + " · " + brand.clientName
-            : period.detail}
-        </p>
-        <p className={styles.dates}>
-          {period.start} – {period.end}
-        </p>
-      </header>
-      <div>
+      <div className={styles.employerArt}>
+        <Image
+          {...domain.backgroundImage}
+          alt={domain.backgroundImage.alt}
+          loading="lazy"
+          quality={64}
+          sizes="(max-width: 760px) 100vw, (max-width: 1240px) 35vw, 440px"
+        />
+        <div className={styles.employerIdentity}>
+          <h3 id={headingId}>{company.company}</h3>
+          <p>
+            {brand.kind === "client-lockup"
+              ? brand.qualifier + " · " + brand.clientName
+              : period.detail}
+          </p>
+          <p className={styles.dates}>
+            {period.start} – {period.end}
+          </p>
+        </div>
+        {brand.kind === "logo-pair" && (
+          <div className={styles.companyLogo}>
+            <Image
+              {...brand.primaryLogo}
+              loading="lazy"
+              alt={company.company}
+            />
+            <Image
+              {...brand.secondaryLogo}
+              loading="lazy"
+              alt={presentation.parentOrganization || brand.ariaLabel}
+            />
+          </div>
+        )}
+        {brand.kind === "client-lockup" && (
+          <div className={styles.companyLogo}>
+            <strong>{brand.employerWordmark}</strong>
+            <Image
+              {...brand.clientLogo}
+              alt={brand.clientName}
+              loading="lazy"
+            />
+          </div>
+        )}
+      </div>
+      <div className={styles.roleCopy}>
         {company.roles.map((role, index) => (
           <div key={role.period} className={styles.role}>
             <h4 id={id + "-role-" + index + "-heading"}>{role.position}</h4>
@@ -121,7 +156,7 @@ export default function Experience() {
       className={styles.section}
     >
       <div className={styles.sectionHeading}>
-        <h2 id="experience-title">{experience.heading}</h2>
+        <SectionTitle id="experience-title" text={experience.heading} />
         <CareerLength />
       </div>
       <div className={styles.companies}>
@@ -130,9 +165,12 @@ export default function Experience() {
         ))}
       </div>
       <aside className={styles.openSource} aria-labelledby="open-source-title">
-        <div>
-          <p className={styles.kicker}>{experience.openSourceLabel}</p>
-          <h3 id="open-source-title">{openSource.title}</h3>
+        <div className={styles.openSourceLead}>
+          <PortfolioIcon name="branch" />
+          <div>
+            <p className={styles.kicker}>{experience.openSourceLabel}</p>
+            <h3 id="open-source-title">{openSource.title}</h3>
+          </div>
         </div>
         <div>
           <p className={styles.listLabel}>

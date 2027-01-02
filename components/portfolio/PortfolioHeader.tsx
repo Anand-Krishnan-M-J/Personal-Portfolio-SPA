@@ -93,10 +93,10 @@ export default function PortfolioHeader() {
         <a
           className={styles.brand}
           href="#top"
-          aria-label={header.homeAriaLabel}
+          aria-label={portfolioConfig.identity.fullName + ", home"}
         >
           <BrandMark decorative />
-          {portfolioConfig.identity.displayName}
+          {portfolioConfig.identity.fullName}
         </a>
         <nav
           ref={desktop}

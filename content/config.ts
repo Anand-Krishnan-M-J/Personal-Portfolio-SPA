@@ -316,6 +316,8 @@ const validateHomeCopy = (value: unknown, issues: string[]) => {
     [
       "hero",
       [
+        "headlineLead",
+        "headlineEmphasis",
         "intro",
         "primaryActionLabel",
         "profileLocationLabel",

@@ -11,7 +11,10 @@ export function checkHomepage(html) {
   const main = page.querySelector("main");
   assert.ok(main, "Missing main landmark");
   assert.equal(page.querySelectorAll("h1").length, 1);
-  assert.equal(main.querySelector("h1")?.text, identity.fullName);
+  assert.ok(page.querySelector("header")?.text.includes(identity.fullName));
+  assert.ok(
+    main.querySelector("h1")?.text.includes(config.home.hero.headlineLead),
+  );
   assert.ok(main.text.includes(identity.jobTitle));
   assert.equal(page.querySelector("title")?.text, seo.title);
   assert.equal(
@@ -61,13 +64,26 @@ export function checkHomepage(html) {
   assert.ok(work.querySelector('a[href="' + project.liveUrl + '"]'));
   assert.equal(work.querySelector("img")?.getAttribute("loading"), "lazy");
   for (const img of main.querySelectorAll("img")) {
-    assert.ok(img.getAttribute("alt")?.trim(), "Missing descriptive image alt");
+    const alt = img.getAttribute("alt");
+    assert.ok(
+      alt?.trim() || (alt === "" && img.getAttribute("aria-hidden") === "true"),
+      "Missing descriptive image alt",
+    );
     assert.ok(
       Number(img.getAttribute("width")) > 0 &&
         Number(img.getAttribute("height")) > 0,
       "Missing image dimensions",
     );
   }
+
+  assert.equal(
+    main.querySelector("#top img")?.getAttribute("alt"),
+    identity.portrait.alt,
+  );
+  assert.equal(
+    work.querySelector("img")?.getAttribute("alt"),
+    project.image.alt,
+  );
 
   const experience = main.querySelector("#experience");
   for (const employer of resume.experience) {

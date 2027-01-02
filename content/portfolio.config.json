@@ -85,7 +85,9 @@
       "mobileNavigationLabel": "Mobile navigation"
     },
     "hero": {
-      "intro": "I build AI-assisted hospitality software at OpenTable. Previously, I helped scale UNIQLO’s global commerce platform.",
+      "headlineLead": "I engineer digital products",
+      "headlineEmphasis": "built to scale.",
+      "intro": "I build AI-assisted hospitality software at OpenTable. Before that, I worked on UNIQLO’s global commerce platform.",
       "primaryActionLabel": "View experience",
       "profileLocationLabel": "Based in India",
       "resumeAriaLabel": "Download Anand Krishnan's default resume as a PDF",
@@ -96,7 +98,7 @@
     },
     "impactAriaLabel": "Career impact highlights",
     "experience": {
-      "heading": "Experience",
+      "heading": "Work experience",
       "tenureSuffix": "in software engineering",
       "detailsLabel": "Achievements",
       "openSourceLabel": "Open source",
@@ -119,11 +121,11 @@
       "body": "I focus on frontend architecture and web performance with React and TypeScript. I also mentor engineers and contribute to open source."
     },
     "skills": {
-      "heading": "Skills",
+      "heading": "Technical skills",
       "initiallyOpenSkillGroups": []
     },
     "contact": {
-      "heading": "Get in touch",
+      "heading": "Let’s talk.",
       "intro": "Based in India and open to working with product teams worldwide."
     },
     "footer": {

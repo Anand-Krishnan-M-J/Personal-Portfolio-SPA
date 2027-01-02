@@ -59,6 +59,8 @@ export interface HeaderCopy {
 }
 
 export interface HeroCopy {
+  headlineLead: string;
+  headlineEmphasis: string;
   intro: string;
   primaryActionLabel: string;
   profileLocationLabel: string;

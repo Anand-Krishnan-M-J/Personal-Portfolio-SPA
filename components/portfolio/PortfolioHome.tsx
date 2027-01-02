@@ -1,4 +1,8 @@
+import localFont from "next/font/local";
 import Image from "next/image";
+
+import Portrait from "./Portrait";
+import SectionTitle from "./SectionTitle";
 
 import {
   homepageCopy,
@@ -13,21 +17,33 @@ import PortfolioHeader from "./PortfolioHeader";
 import PortfolioIcon from "./PortfolioIcon";
 import styles from "./PortfolioHome.module.scss";
 
+const manrope = localFont({
+  src: "./fonts/manrope-latin-wght-normal.woff2",
+  weight: "200 800",
+  variable: "--sans",
+  display: "swap",
+});
+const instrument = localFont({
+  src: "./fonts/instrument-serif-latin-400-italic.woff2",
+  style: "italic",
+  weight: "400",
+  variable: "--serif",
+  display: "swap",
+  adjustFontFallback: "Times New Roman",
+});
+
 const { about, contact, footer, header, hero, skills, work } = homepageCopy;
 const { identity, project } = portfolioConfig;
 const { personalInfo } = resumeData;
 
 function Intro() {
-  const { portrait } = identity;
   return (
     <section id="top" aria-labelledby="intro-title" className={styles.hero}>
-      <div>
-        <p className={styles.location}>
-          <PortfolioIcon name="location" />
-          {hero.profileLocationLabel}
-        </p>
-        <h1 id="intro-title">{identity.fullName}</h1>
-        <p className={styles.title}>{identity.jobTitle}</p>
+      <div className={styles.intro}>
+        <p className={styles.kicker}>{identity.jobTitle}</p>
+        <h1 id="intro-title">
+          {hero.headlineLead} <em>{hero.headlineEmphasis}</em>
+        </h1>
         <p className={styles.bio}>{hero.intro}</p>
         <div className={styles.actions}>
           <a className={styles.primary} href="#experience">
@@ -37,18 +53,17 @@ function Intro() {
           <DefaultResumeDownload className={styles.secondary} compact />
         </div>
       </div>
-      <div className={styles.portrait}>
-        <Image
-          {...portrait}
-          alt={portrait.alt}
-          sizes="(max-width: 359px) 112px, (max-width: 700px) 144px, (max-width: 1100px) 29vw, 320px"
-          preload
-          quality={75}
-        />
-      </div>
+      <Portrait />
     </section>
   );
 }
+
+const metricIcons = {
+  "active-users": "users",
+  countries: "globe",
+  conversion: "trend",
+  customers: "addUser",
+} as const;
 
 function Impact() {
   return (
@@ -60,7 +75,12 @@ function Impact() {
         {impactMetrics.map(({ id, value, label }) => (
           <div key={id}>
             <dt>{label}</dt>
-            <dd>{value}</dd>
+            <dd>
+              <PortfolioIcon
+                name={metricIcons[id as keyof typeof metricIcons] ?? "trend"}
+              />
+              {value}
+            </dd>
           </div>
         ))}
       </dl>
@@ -74,8 +94,12 @@ function SelectedWork() {
   )?.details;
   return (
     <section className={styles.section} id="work" aria-labelledby="work-title">
-      <h2 id="work-title">{work.heading}</h2>
-      <article className={styles.project} aria-labelledby="wizards-chess-title">
+      <SectionTitle id="work-title" text={work.heading} />
+      <article
+        className={styles.project}
+        aria-labelledby="wizards-chess-title"
+        id={project.id}
+      >
         <a
           className={styles.preview}
           href={project.liveUrl}
@@ -87,10 +111,10 @@ function SelectedWork() {
             {...project.image}
             alt={project.image.alt}
             loading="lazy"
-            sizes="(max-width: 800px) 100vw, (max-width: 1200px) 48vw, 550px"
+            sizes="(max-width: 760px) 100vw, (max-width: 1260px) 65vw, 760px"
           />
         </a>
-        <div>
+        <div className={styles.projectCopy}>
           <p className={styles.kicker}>{project.eyebrow}</p>
           <h3 id="wizards-chess-title">{project.name}</h3>
           <p>{project.description}</p>
@@ -134,11 +158,14 @@ function AboutAndSkills() {
   return (
     <div className={styles.aboutGrid}>
       <section id="about" aria-labelledby="about-title">
-        <h2 id="about-title">{about.heading}</h2>
+        <SectionTitle id="about-title" text={about.heading} />
         <p>{about.body}</p>
+        <div aria-hidden="true" className={styles.signature}>
+          {identity.displayName}
+        </div>
       </section>
       <section id="skills" aria-labelledby="skills-title">
-        <h2 id="skills-title">{skills.heading}</h2>
+        <SectionTitle id="skills-title" text={skills.heading} />
         {skillGroups.map((group) => (
           <details
             className={styles.skill}
@@ -147,13 +174,40 @@ function AboutAndSkills() {
           >
             <summary aria-controls={group.key + "-skill-list"}>
               {group.label}
-              <span aria-hidden="true">{group.items.length}</span>
+              <span className={styles.skillPreview} aria-hidden="true">
+                {group.items
+                  .slice(0, 3)
+                  .map(
+                    (item) =>
+                      item.icon && (
+                        <Image
+                          key={item.source}
+                          src={item.icon}
+                          aria-hidden="true"
+                          alt=""
+                          width={30}
+                          height={30}
+                          loading="lazy"
+                        />
+                      ),
+                  )}
+              </span>
               <PortfolioIcon name="chevron" />
             </summary>
             <p>{group.description}</p>
             <ul id={group.key + "-skill-list"}>
               {group.items.map((item) => (
                 <li key={item.source} title={item.source}>
+                  {item.icon && (
+                    <Image
+                      src={item.icon}
+                      width={26}
+                      height={26}
+                      alt=""
+                      aria-hidden="true"
+                      loading="lazy"
+                    />
+                  )}
                   {item.label}
                 </li>
               ))}
@@ -173,7 +227,7 @@ function Contact() {
       aria-labelledby="contact-title"
     >
       <div>
-        <h2 id="contact-title">{contact.heading}</h2>
+        <SectionTitle id="contact-title" text={contact.heading} />
         <p>{contact.intro}</p>
       </div>
       <div className={styles.contactLinks}>
@@ -196,7 +250,9 @@ function Contact() {
 
 export default function PortfolioHome() {
   return (
-    <div className={styles.site}>
+    <div
+      className={[styles.site, manrope.variable, instrument.variable].join(" ")}
+    >
       <a href="#main-content" className={styles.skip}>
         {header.skipLink}
       </a>
