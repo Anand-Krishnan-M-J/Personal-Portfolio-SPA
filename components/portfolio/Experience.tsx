@@ -12,7 +12,7 @@ import {
   resumeData,
 } from "./content";
 import SectionTitle from "./SectionTitle";
-import { EmployerArt, OpenSourceArt } from "./SectionArt";
+import { EmployerArt } from "./SectionArt";
 import PortfolioIcon from "./PortfolioIcon";
 import styles from "./PortfolioHome.module.scss";
 
@@ -167,7 +167,6 @@ export default function Experience() {
         ))}
       </div>
       <aside className={styles.openSource} aria-labelledby="open-source-title">
-        <OpenSourceArt />
         <div className={styles.openSourceLead}>
           <PortfolioIcon name="branch" />
           <div>

@@ -2,14 +2,7 @@ import Image from "next/image";
 
 import { manrope, instrument } from "./typography";
 import Portrait from "./Portrait";
-import {
-  IntroArt,
-  ImpactArt,
-  ChessArt,
-  AboutArt,
-  SkillsArt,
-  ContactArt,
-} from "./SectionArt";
+import { IntroArt, ChessArt, ContactArt } from "./SectionArt";
 import SectionTitle from "./SectionTitle";
 
 import {
@@ -65,7 +58,6 @@ function Impact() {
       className={styles.metrics}
       aria-label={homepageCopy.impactAriaLabel}
     >
-      <ImpactArt />
       <dl>
         {impactMetrics.map(({ id, value, label }) => (
           <div key={id}>
@@ -154,15 +146,17 @@ function AboutAndSkills() {
   return (
     <div className={styles.aboutGrid}>
       <section id="about" aria-labelledby="about-title">
-        <AboutArt />
         <SectionTitle id="about-title" text={about.heading} />
         <p>{about.body}</p>
         <div aria-hidden="true" className={styles.signature}>
           {identity.displayName}
         </div>
       </section>
-      <section id="skills" aria-labelledby="skills-title">
-        <SkillsArt />
+      <section
+        className={styles.skills}
+        id="skills"
+        aria-labelledby="skills-title"
+      >
         <SectionTitle id="skills-title" text={skills.heading} />
         {skillGroups.map((group) => (
           <details
@@ -224,6 +218,7 @@ function Contact() {
       id="contact"
       aria-labelledby="contact-title"
     >
+      <ContactArt />
       <div>
         <SectionTitle id="contact-title" text={contact.heading} />
         <p>{contact.intro}</p>
@@ -261,10 +256,7 @@ export default function PortfolioHome() {
         <Experience />
         <SelectedWork />
         <AboutAndSkills />
-        <div className={styles.contactFrame}>
-          <ContactArt />
-          <Contact />
-        </div>
+        <Contact />
       </main>
       <footer className={styles.footer}>
         <div className={styles.container}>
