@@ -39,10 +39,7 @@
     "react/jsx-filename-extension": [
       "error",
       {
-        "extensions": [
-          ".ts",
-          ".tsx"
-        ]
+        "extensions": [".ts", ".tsx"]
       }
     ],
     "import/order": [
@@ -65,10 +62,7 @@
   },
   "overrides": [
     {
-      "files": [
-        "*.test.ts",
-        "*.test.tsx"
-      ],
+      "files": ["*.test.ts", "*.test.tsx"],
       "env": {
         "jest": true
       }
