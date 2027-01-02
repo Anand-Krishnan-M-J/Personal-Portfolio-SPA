@@ -1,87 +1,47 @@
 .editor {
-  --editor-acid: #c89a70;
-  --editor-bg: #0e1117;
-  --editor-panel: #151922;
-  --editor-panel-soft: #11151c;
-  --editor-line: rgba(255, 255, 255, 0.12);
-  --editor-muted: #969dad;
-  width: 100%;
-  overflow: hidden;
-  border: 1px solid var(--editor-line);
-  border-radius: 16px;
-  background: var(--editor-bg);
-  color: #f7f8fb;
-  font-family:
-    Inter,
-    ui-sans-serif,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    sans-serif;
+  --editor-acid: var(--accent);
+  --editor-bg: var(--bg);
+  --editor-panel-soft: #161514;
+  --editor-line: var(--line);
+  --editor-muted: var(--muted);
+  container: editor / inline-size;
+  color: inherit;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
-
-.editor *,
-.editor *::before,
-.editor *::after {
-  box-sizing: border-box;
-}
-
 .editorHeader {
   display: flex;
-  gap: 1rem;
-  align-items: flex-start;
-  justify-content: space-between;
-  padding: 1.25rem;
-  border-bottom: 1px solid var(--editor-line);
-  background:
-    radial-gradient(
-      circle at 90% 0%,
-      rgba(200, 154, 112, 0.08),
-      transparent 15rem
-    ),
-    var(--editor-panel-soft);
-
-  h2,
-  p {
-    margin: 0;
-  }
-
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 5.6rem;
+  padding: 1rem var(--pad);
+  border-bottom: 1px solid var(--line);
   h2 {
-    margin-top: 0.35rem;
-    font-size: clamp(1.2rem, 3vw, 1.65rem);
-    letter-spacing: -0.035em;
+    margin-right: auto;
   }
-
-  h2 + p {
-    margin-top: 0.35rem;
-    color: var(--editor-muted);
-    font-size: 0.78rem;
-    line-height: 1.5;
+  .utilityGroup button {
+    width: 44px;
+    padding: 0;
+    font: 1.35rem sans-serif;
+  }
+  > button {
+    gap: 0.5rem;
+    font-size: 0.83rem;
   }
 }
-
-.editorHeader > div,
-.utilityBar,
-.tabs,
-.tabPanel,
-.panelStack,
-.sectionBody,
-.entryCard,
-.listEditor,
-.designGroup,
-.sectionList,
-.sectionRow {
-  min-width: 0;
+.utilityBar {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.75rem var(--pad);
+  border-bottom: 1px solid var(--line);
+  &[hidden] {
+    display: none;
+  }
 }
-
-.eyebrow {
-  color: var(--editor-acid);
-  font-size: 0.75rem;
-  font-weight: 850;
-  letter-spacing: 0.16em;
+.utilityGroup {
+  display: inline-flex;
+  gap: 0.4rem;
 }
-
-.closeButton,
 .orderButtons button,
 .removeButton {
   width: 44px;
@@ -89,39 +49,12 @@
   height: 44px;
   display: inline-grid;
   place-items: center;
-  border: 1px solid var(--editor-line);
-  border-radius: 9px;
-  background: rgba(255, 255, 255, 0.035);
-  color: #e9ebf1;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: #ffffff05;
+  color: inherit;
   cursor: pointer;
-  font: inherit;
 }
-
-.closeButton {
-  display: none;
-  font-size: 1.45rem;
-  line-height: 1;
-}
-
-.utilityBar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  padding: 0.75rem 1rem;
-  border-bottom: 1px solid var(--editor-line);
-  background: #10141b;
-}
-
-.utilityGroup {
-  min-width: 0;
-  display: inline-flex;
-  gap: 0.4rem;
-
-  .utilityButton {
-    flex: 1 1 auto;
-  }
-}
-
 .utilityButton,
 .addButton,
 .applyButton,
@@ -134,10 +67,10 @@
   border: 1px solid var(--editor-line);
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.035);
-  color: #dfe3eb;
+  color: inherit;
   cursor: pointer;
   font: inherit;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-weight: 760;
   line-height: 1.2;
   text-decoration: none;
@@ -154,11 +87,11 @@
 
 .tabs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: 1.15fr 1.2fr 1fr 0.8fr;
   gap: 0.3rem;
-  padding: 0.55rem;
+  padding: 0.7rem var(--pad);
   border-bottom: 1px solid var(--editor-line);
-  background: #0b0e13;
+  background: var(--panel);
 
   button {
     min-height: 44px;
@@ -169,7 +102,7 @@
     color: var(--editor-muted);
     cursor: pointer;
     font: inherit;
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     font-weight: 780;
   }
 }
@@ -177,12 +110,12 @@
 .tabs .activeTab {
   border-color: rgba(200, 154, 112, 0.4);
   background: rgba(200, 154, 112, 0.09);
-  color: #f4decb;
+  color: var(--accent);
 }
 
 .tabPanel {
   min-height: 24rem;
-  padding: 1rem;
+  padding: var(--pad);
   outline: none;
 }
 
@@ -192,7 +125,7 @@
 }
 
 .panelIntro {
-  padding: 0.7rem 0.25rem 1rem;
+  padding: 0 0 0.4rem;
 
   h3,
   p {
@@ -200,8 +133,7 @@
   }
 
   h3 {
-    margin-top: 0.35rem;
-    font-size: 1.3rem;
+    font-size: 1.08rem;
     letter-spacing: -0.025em;
   }
 
@@ -248,13 +180,13 @@
   }
 
   strong {
-    font-size: 0.9rem;
+    font-size: 1rem;
   }
 
   small {
     margin-top: 0.2rem;
     color: var(--editor-muted);
-    font-size: 0.75rem;
+    font-size: 0.8rem;
   }
 }
 
@@ -276,10 +208,10 @@
   border: 1px solid var(--editor-line);
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.035);
-  color: #d7dbe4;
+  color: inherit;
   cursor: pointer;
   font: inherit;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-weight: 760;
 }
 
@@ -300,19 +232,19 @@
   border: 1px solid var(--editor-line);
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.025);
-  color: #e4e7ed;
+  color: inherit;
   cursor: pointer;
   font: inherit;
   text-align: left;
 
   strong {
-    font-size: 0.75rem;
+    font-size: 0.8rem;
   }
 
   span {
     margin-top: 0.2rem;
     color: var(--editor-muted);
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     line-height: 1.3;
   }
 }
@@ -322,7 +254,7 @@
   background: rgba(200, 154, 112, 0.1);
 
   strong {
-    color: #f4decb;
+    color: var(--accent);
   }
 }
 
@@ -357,8 +289,8 @@
   min-width: 0;
   display: grid;
   gap: 0.4rem;
-  color: #cbd0db;
-  font-size: 0.75rem;
+  color: #d8d1c9;
+  font-size: 0.8rem;
   font-weight: 720;
   letter-spacing: 0.02em;
 }
@@ -373,10 +305,10 @@
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 8px;
   outline: 0;
-  background: #0b0f15;
-  color: #f4f5f8;
+  background: var(--editor-bg);
+  color: #fbf8f3;
   font: inherit;
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   font-weight: 450;
   line-height: 1.45;
 }
@@ -389,7 +321,7 @@
 .field input::placeholder,
 .field textarea::placeholder,
 .listRow input::placeholder {
-  color: #747d8d;
+  color: #a79e95;
 }
 
 .field input:focus,
@@ -419,7 +351,7 @@
     max-width: calc(100% - 1rem);
     padding: 0 0.4rem;
     overflow: hidden;
-    color: #e4e7ed;
+    color: inherit;
     font-size: 0.76rem;
     font-weight: 780;
     text-overflow: ellipsis;
@@ -460,7 +392,7 @@
 .subsectionHeading span {
   color: var(--editor-acid);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
 }
 
 .entryActions,
@@ -483,7 +415,7 @@
   padding-top: 0.25rem;
 
   h5 {
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
@@ -507,14 +439,14 @@
   border: 1px dashed rgba(255, 255, 255, 0.15);
   border-radius: 8px;
   color: var(--editor-muted);
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   line-height: 1.5;
 }
 
 .addButton {
   width: max-content;
   gap: 0.35rem;
-  color: #f0d2b8;
+  color: var(--accent);
 
   span {
     color: var(--editor-acid);
@@ -537,7 +469,7 @@
 
 .sectionRow {
   display: grid;
-  grid-template-columns: auto auto minmax(12rem, 1fr) minmax(9rem, 0.7fr) auto;
+  grid-template-columns: auto auto minmax(0, 1.35fr) minmax(0, 1fr) auto;
   gap: 0.65rem;
   align-items: end;
   padding: 0.8rem;
@@ -552,7 +484,7 @@
   place-items: center;
   color: var(--editor-acid);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
 }
 
 .visibilityToggle,
@@ -561,9 +493,9 @@
   display: inline-flex;
   gap: 0.5rem;
   align-items: center;
-  color: #d6dae3;
+  color: inherit;
   cursor: pointer;
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   font-weight: 720;
 
   input {
@@ -584,13 +516,13 @@
   }
 
   h4 {
-    font-size: 0.9rem;
+    font-size: 1rem;
   }
 
   h4 + p {
     margin-top: 0.25rem;
     color: var(--editor-muted);
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     line-height: 1.5;
   }
 }
@@ -607,7 +539,7 @@
   padding: 0.25rem;
   border: 1px solid var(--editor-line);
   border-radius: 8px;
-  background: #0b0f15;
+  background: var(--editor-bg);
   cursor: pointer;
 }
 
@@ -660,7 +592,7 @@
   p {
     margin: 0.25rem 0 0;
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     line-height: 1.5;
   }
 }
@@ -689,117 +621,111 @@
   border: 0 !important;
 }
 
-.editor button:focus-visible,
-.editor label[for="resume-editor-import"]:focus-visible {
+.editor button:focus-visible {
   outline: 2px solid var(--editor-acid);
   outline-offset: 2px;
 }
 
-.editor button:hover:not(:disabled),
+.editor .applyButton:hover:not(:disabled) {
+  color: #15110e;
+  background: #ffd3b2;
+}
+.editor button:hover:not(:disabled):not(.applyButton),
 .utilityButton:hover,
 .sectionToggle:hover {
   border-color: rgba(200, 154, 112, 0.45);
   background-color: rgba(200, 154, 112, 0.065);
 }
 
-@media (max-width: 1050px) {
-  .closeButton {
-    display: inline-grid;
-  }
-}
-
-@media (max-width: 860px) {
+@container editor (max-width: 44rem) {
   .sectionRow {
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: auto 1fr auto;
     align-items: center;
+    gap: 0.7rem;
   }
-
   .sectionRow > .field {
     grid-column: 1 / -1;
   }
-}
-
-@media (max-width: 620px) {
-  .editor {
-    border-radius: 12px;
+  .sectionRow > .orderButtons {
+    grid-column: 3;
+    grid-row: 1;
   }
-
-  .editorHeader,
-  .sectionBody,
-  .tabPanel {
-    padding: 0.85rem;
-  }
-
-  .utilityBar {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    padding: 0.6rem;
-  }
-
-  .utilityGroup {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .utilityButton {
+  .sectionRow .field input {
     min-width: 0;
-    width: 100%;
-    padding-inline: 0.45rem;
   }
-
-  .dangerButton {
+  .listRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .listRow input {
     grid-column: 1 / -1;
-    margin-left: 0;
   }
-
-  .tabs {
-    overflow-x: auto;
-    grid-template-columns: repeat(4, minmax(5.5rem, 1fr));
-  }
-
-  .fieldGrid,
-  .colorFields {
-    grid-template-columns: 1fr;
-  }
-
   .entryHeader {
     align-items: flex-start;
     flex-direction: column;
   }
-
   .entryActions {
     width: 100%;
     justify-content: flex-start;
   }
-
-  .listRow {
-    grid-template-columns: minmax(0, 1fr) auto;
+  .entryHeader > div:first-child {
+    width: 100%;
   }
-
-  .listRow input {
-    grid-column: 1 / -1;
+  .sectionBody .entryCard,
+  .nestedCard,
+  .listEditor {
+    padding: 0.8rem 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
   }
-
-  .sectionRow {
-    grid-template-columns: auto minmax(0, 1fr);
+  .entryCard + .entryCard,
+  .listEditor + .listEditor,
+  .nestedCard + .nestedCard {
+    border-top: 1px solid var(--line);
   }
-
-  .sectionRow > .orderButtons,
-  .sectionRow > .field {
-    grid-column: 1 / -1;
+  .fieldGrid,
+  .colorFields {
+    grid-template-columns: 1fr;
   }
-
-  .sectionRow > .orderButtons {
-    justify-content: flex-start;
-  }
-
   .jsonEditor {
     max-width: 100%;
     min-height: 22rem !important;
   }
+  .addButton {
+    max-width: 100%;
+    white-space: normal;
+  }
 }
-
-@media (max-width: 420px) {
+@container editor (max-width: 31rem) {
+  .presetGrid {
+    grid-template-columns: 1fr;
+  }
+  .tabPanel,
+  .sectionBody {
+    padding: 0.85rem;
+  }
+  .tabs {
+    padding: 0.5rem;
+    gap: 0.1rem;
+  }
+  .tabs button {
+    padding-inline: 0.15rem;
+  }
+  .editorHeader {
+    gap: 0.4rem;
+  }
+}
+@media (max-width: 1050px) {
+  .editorHeader {
+    min-height: 4.6rem;
+  }
+  .field :is(input, textarea, select),
+  .listRow input,
+  .field .jsonEditor {
+    font-size: 1rem !important;
+  }
+}
+@container editor (max-width: 25rem) {
   .editorHeader,
   .sectionBody,
   .tabPanel {
@@ -816,10 +742,6 @@
     width: 100%;
   }
 
-  .presetGrid {
-    grid-template-columns: 1fr;
-  }
-
   .presetButton {
     min-height: 52px;
   }
@@ -832,15 +754,45 @@
     white-space: normal;
   }
 
-  .entryCard,
-  .nestedCard,
-  .listEditor,
   .designGroup,
   .sectionRow {
     padding: 0.72rem;
   }
 }
 
+@container editor (max-width:21rem) {
+  .utilityBar {
+    flex-wrap: wrap;
+  }
+  .utilityButton {
+    padding-inline: 0.55rem;
+  }
+  .editorHeader {
+    gap: 0.3rem;
+  }
+  .tabs button {
+    font-size: 0.74rem;
+  }
+  .sectionRow {
+    grid-template-columns: auto 1fr;
+  }
+  .sectionRow > .orderButtons {
+    grid-column: 1/-1;
+    grid-row: auto;
+    justify-content: start;
+  }
+  .sectionToggle {
+    padding: 0.85rem;
+    gap: 0.5rem;
+  }
+  .entryActions {
+    justify-content: space-between;
+  }
+  .sectionToggleMark {
+    width: 26px;
+    height: 26px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .editor *,
   .editor *::before,

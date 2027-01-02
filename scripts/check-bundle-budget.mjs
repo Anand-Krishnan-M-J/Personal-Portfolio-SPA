@@ -36,26 +36,26 @@ for (const [route, budget] of Object.entries(routeBudgetBytes)) {
   console.log(`${route}: ${gzipBytes} gzip bytes (${files.length} files)`);
 }
 
-const pdfBoundary = Object.entries(loadableManifest).find(([key]) =>
-  key.includes("ResumePdfRenderer"),
+const initialFiles = new Set(
+  Object.keys(routeBudgetBytes).flatMap(initialFilesFor),
 );
-if (!pdfBoundary) {
-  throw new Error("The deferred resume PDF boundary is missing.");
-}
-
-const deferredPdfFiles = new Set(
-  pdfBoundary[1].files.filter((file) => file.endsWith(".js")),
-);
-const resumeInitialFiles = new Set(initialFilesFor("/resume-builder"));
-const leakedPdfFiles = [...deferredPdfFiles].filter((file) =>
-  resumeInitialFiles.has(file),
-);
-if (leakedPdfFiles.length) {
-  throw new Error(
-    `React-PDF leaked into the initial resume route: ${leakedPdfFiles.join(", ")}`,
+for (const boundary of [
+  "ResumePdfRenderer",
+  "pdfjs-dist",
+  "-> ../../components/resumeBuilder/PdfPreview",
+]) {
+  const entry = Object.entries(loadableManifest).find(([key]) =>
+    key.includes(boundary),
+  );
+  if (!entry) throw new Error(`Missing deferred PDF import for ${boundary}.`);
+  const scripts = entry[1].files.filter((file) => file.endsWith(".js"));
+  const leaked = scripts.filter((file) => initialFiles.has(file));
+  if (!scripts.length || leaked.length) {
+    throw new Error(
+      `${boundary} must load on demand. Initial chunks: ${leaked.join(", ")}`,
+    );
+  }
+  console.log(
+    `${boundary} deferred across ${scripts.length} JavaScript chunks.`,
   );
 }
-
-console.log(
-  `React-PDF remains deferred across ${deferredPdfFiles.size} JavaScript chunks.`,
-);

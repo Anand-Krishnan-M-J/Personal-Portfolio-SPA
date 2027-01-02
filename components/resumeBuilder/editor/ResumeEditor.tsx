@@ -18,7 +18,6 @@ type ResumeEditorProps = {
   jsonError: string | null;
   jsonString: string;
   onApplyJson: () => void;
-  onClose: () => void;
   onCustomizationChange: (customization: ResumeCustomization) => void;
   onDataChange: (data: CVData) => void;
   onExport: () => void;
@@ -45,7 +44,7 @@ const tabs: Array<{ id: TabId; label: string }> = [
   { id: "content", label: "Content" },
   { id: "sections", label: "Sections" },
   { id: "design", label: "Design" },
-  { id: "advanced", label: "Advanced" },
+  { id: "advanced", label: "JSON" },
 ];
 
 const defaultAppearance = createDefaultCustomization().appearance;
@@ -341,7 +340,6 @@ const ResumeEditor = ({
   jsonError,
   jsonString,
   onApplyJson,
-  onClose,
   onCustomizationChange,
   onDataChange,
   onExport,
@@ -351,6 +349,7 @@ const ResumeEditor = ({
   onReset,
   onUndo,
 }: ResumeEditorProps) => {
+  const [filesOpen, setFilesOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<TabId>("content");
   const [accentDraft, setAccentDraft] = useState(
     customization.appearance.accent,
@@ -505,23 +504,7 @@ const ResumeEditor = ({
   return (
     <div className={styles.editor}>
       <header className={styles.editorHeader}>
-        <div>
-          <p className={styles.eyebrow}>PRIVATE · SAVED ON THIS DEVICE</p>
-          <h2>Customize your resume</h2>
-          <p>Change the content, order, visibility, and visual rhythm.</p>
-        </div>
-        <button
-          aria-label="Show PDF preview"
-          className={styles.closeButton}
-          onClick={onClose}
-          title="Show PDF preview"
-          type="button"
-        >
-          ×
-        </button>
-      </header>
-
-      <div className={styles.utilityBar}>
+        <h2>Editor</h2>
         <div
           aria-label="Edit history"
           className={styles.utilityGroup}
@@ -534,7 +517,8 @@ const ResumeEditor = ({
             title="Undo the last editor change"
             type="button"
           >
-            <span aria-hidden="true">↶</span> Undo
+            <span aria-hidden="true">↶</span>
+            <span className={styles.visuallyHidden}>Undo</span>
           </button>
           <button
             className={styles.utilityButton}
@@ -543,9 +527,21 @@ const ResumeEditor = ({
             title="Redo the last undone change"
             type="button"
           >
-            Redo <span aria-hidden="true">↷</span>
+            <span className={styles.visuallyHidden}>Redo</span>
+            <span aria-hidden="true">↷</span>
           </button>
         </div>
+        <button
+          className={styles.utilityButton}
+          type="button"
+          aria-expanded={filesOpen}
+          aria-controls="draft-tools"
+          onClick={() => setFilesOpen(!filesOpen)}
+        >
+          Files <span aria-hidden="true">{filesOpen ? "−" : "+"}</span>
+        </button>
+      </header>
+      <div className={styles.utilityBar} id="draft-tools" hidden={!filesOpen}>
         <div
           aria-label="Resume file tools"
           className={styles.utilityGroup}
@@ -620,7 +616,7 @@ const ResumeEditor = ({
             <EditorSection
               id="personal"
               initiallyOpen
-              subtitle="Contact and headline; experience is calculated from role dates"
+              subtitle="Name, title and contact information"
               title="Personal details"
             >
               <div className={styles.fieldGrid}>
@@ -640,7 +636,6 @@ const ResumeEditor = ({
 
             <EditorSection
               id="profile"
-              initiallyOpen
               subtitle="Your concise opening statement"
               title="Profile"
             >
@@ -661,7 +656,6 @@ const ResumeEditor = ({
 
             <EditorSection
               id="experience"
-              initiallyOpen
               subtitle={`${experience.length} ${experience.length === 1 ? "company" : "companies"}`}
               title="Professional experience"
             >
@@ -1011,11 +1005,10 @@ const ResumeEditor = ({
         {activeTab === "sections" && (
           <div className={styles.panelStack}>
             <div className={styles.panelIntro}>
-              <p className={styles.eyebrow}>STORY ORDER</p>
-              <h3>Choose what appears and where.</h3>
+              <h3>Section order</h3>
               <p>
-                Move sections into your preferred reading order. Placement is
-                used by templates that support two columns.
+                Show, hide or move sections. Placement applies to two-column
+                templates.
               </p>
             </div>
             <ol className={styles.sectionList}>
@@ -1096,12 +1089,8 @@ const ResumeEditor = ({
         {activeTab === "design" && (
           <div className={styles.panelStack}>
             <div className={styles.panelIntro}>
-              <p className={styles.eyebrow}>ADAPTIVE TYPESETTING</p>
-              <h3>Control the visual rhythm.</h3>
-              <p>
-                Auto density responds to content length. Manual controls let you
-                fine-tune the result without fixed-height clipping.
-              </p>
+              <h3>Page design</h3>
+              <p>Auto density adjusts spacing as you edit.</p>
             </div>
 
             <section
@@ -1392,12 +1381,8 @@ const ResumeEditor = ({
         {activeTab === "advanced" && (
           <div className={styles.panelStack}>
             <div className={styles.panelIntro}>
-              <p className={styles.eyebrow}>ADVANCED SOURCE</p>
-              <h3>Edit the complete JSON document.</h3>
-              <p>
-                Changes here stay local until you apply them. The visual editor
-                remains the safer option for everyday updates.
-              </p>
+              <h3>Advanced editing</h3>
+              <p>Apply your JSON changes to update the form and PDF.</p>
             </div>
             <label className={styles.field} htmlFor="resume-json-source">
               <span>Resume JSON</span>

@@ -6,7 +6,7 @@ const originalAdaptive: TemplateSpec = {
   adaptivePageFill: true,
   accent: "#3498db",
   background: "#ffffff",
-  baseFontSize: 8.05,
+  baseFontSize: 8.45,
   card: "#ffffff",
   contactIcons: true,
   displayFont: "Helvetica",
@@ -17,19 +17,21 @@ const originalAdaptive: TemplateSpec = {
   layout: "sidebar-right",
   line: "#dce4ea",
   muted: "#687785",
-  pagePadding: 20,
+  pagePadding: 28,
   sectionCards: true,
   sidebar: "#f8fafc",
   sidebarPanel: false,
-  spacingBias: 1.02,
+  spacingBias: 1.12,
   timeline: true,
 };
 
 const portfolioDownload: TemplateSpec = {
   ...originalAdaptive,
+  accent: "#13699d",
+  muted: "#485d70",
   baseFontSize: 8.4,
   pagePadding: 30,
-  spacingBias: 1.22,
+  spacingBias: 1.26,
 };
 
 const classicAiry: TemplateSpec = {

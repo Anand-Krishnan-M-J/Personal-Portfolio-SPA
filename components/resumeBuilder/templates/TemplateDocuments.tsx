@@ -677,6 +677,7 @@ const makeStyles = (
       lineHeight: textLineHeight(1.34, 1.44),
     },
     alignedBulletTextColumn: {
+      flexBasis: 0,
       flexGrow: 1,
       flexShrink: 1,
     },
@@ -744,40 +745,6 @@ const makeStyles = (
       fontSize: clamp(baseSize * 0.86, 6.3, 8),
       lineHeight: textLineHeight(1.25, 1.34),
       marginBottom: space(spec.dense ? 2 : 3),
-    },
-    openSourceTitle: {
-      color: spec.ink,
-      fontFamily: spec.headingFont,
-      fontSize: clamp(baseSize * 1.05, 7.4, 9),
-      lineHeight: textLineHeight(2.18, 3.28),
-      marginBottom: space(spec.dense ? 3 : 4),
-    },
-    openSourceContent: {
-      paddingRight: space(spec.dense ? 2.5 : 5),
-    },
-    openSourceBulletRow: {
-      alignItems: "flex-start",
-      flexDirection: "row",
-      marginBottom: space(spec.dense ? 2 : 4),
-    },
-    openSourceBulletMarker: {
-      flexShrink: 0,
-      width: space(spec.dense ? 7 : 9),
-    },
-    openSourceBulletMarkerText: {
-      color: spec.accent,
-      fontFamily: spec.headingFont,
-      fontSize: baseSize,
-      lineHeight: textLineHeight(3.5, 5),
-    },
-    openSourceBulletTextColumn: {
-      flexGrow: 1,
-      flexShrink: 1,
-    },
-    openSourceBulletText: {
-      color: spec.ink,
-      fontSize: baseSize,
-      lineHeight: textLineHeight(3, 4.5),
     },
     footer: {
       bottom: Math.max(9, pagePadding * 0.4),
@@ -948,6 +915,37 @@ const Header = ({ data, spec, styles }: RenderProps) => {
   );
 };
 
+const BulletList = ({
+  items,
+  styles,
+  spec,
+}: Pick<RenderProps, "styles" | "spec"> & { items?: string[] }) => (
+  <>
+    {items?.filter(hasText).map((item, index) => (
+      <View
+        key={`${index}-${item.slice(0, 12)}`}
+        style={styles.alignedBulletRow}
+      >
+        <View style={styles.alignedBulletMarker}>
+          <Text style={styles.alignedBulletMarkerText}>
+            {spec.plain ? "-" : "•"}
+          </Text>
+        </View>
+        <View style={styles.alignedBulletTextColumn}>
+          <Text
+            hyphenationCallback={preserveWholeWords}
+            orphans={2}
+            style={styles.alignedBulletText}
+            widows={2}
+          >
+            {item}
+          </Text>
+        </View>
+      </View>
+    ))}
+  </>
+);
+
 const Experience = (props: RenderProps & { index: number }) => {
   const { data, spec, styles } = props;
   const companies = (data.experience || []).filter(
@@ -963,7 +961,11 @@ const Experience = (props: RenderProps & { index: number }) => {
       {companies.map((company, companyIndex) => (
         <View
           key={`${company.company}-${companyIndex}`}
-          style={styles.experienceItem}
+          style={
+            companyIndex === companies.length - 1
+              ? [styles.experienceItem, { marginBottom: 0 }]
+              : styles.experienceItem
+          }
         >
           <View minPresenceAhead={44} style={styles.companyRow}>
             <Text
@@ -989,30 +991,11 @@ const Experience = (props: RenderProps & { index: number }) => {
                   {role.period}
                 </Text>
               </View>
-              {role.responsibilities
-                ?.filter(hasText)
-                .map((responsibility, responsibilityIndex) => (
-                  <View
-                    key={`${responsibilityIndex}-${responsibility.slice(0, 12)}`}
-                    style={styles.alignedBulletRow}
-                  >
-                    <View style={styles.alignedBulletMarker}>
-                      <Text style={styles.alignedBulletMarkerText}>
-                        {spec.plain ? "-" : "•"}
-                      </Text>
-                    </View>
-                    <View style={styles.alignedBulletTextColumn}>
-                      <Text
-                        hyphenationCallback={preserveWholeWords}
-                        orphans={2}
-                        style={styles.alignedBulletText}
-                        widows={2}
-                      >
-                        {responsibility}
-                      </Text>
-                    </View>
-                  </View>
-                ))}
+              <BulletList
+                items={role.responsibilities}
+                styles={styles}
+                spec={spec}
+              />
             </View>
           ))}
         </View>
@@ -1144,38 +1127,21 @@ const OpenSource = (props: RenderProps & { index: number }) => {
 
   return (
     <Section {...props} id="openSource">
-      <View style={props.styles.openSourceContent}>
+      <View>
         {(hasText(openSource.title) || hasText(openSource.subtitle)) && (
           <View minPresenceAhead={30}>
-            <Text style={props.styles.openSourceTitle}>
+            <Text style={props.styles.projectTitle}>
               {[openSource.title, openSource.subtitle]
                 .filter(hasText)
                 .join(" ")}
             </Text>
           </View>
         )}
-        {openSource.contributions?.filter(hasText).map((item, itemIndex) => (
-          <View
-            key={`${itemIndex}-${item.slice(0, 12)}`}
-            style={props.styles.openSourceBulletRow}
-          >
-            <View style={props.styles.openSourceBulletMarker}>
-              <Text style={props.styles.openSourceBulletMarkerText}>
-                {props.spec.plain ? "-" : "•"}
-              </Text>
-            </View>
-            <View style={props.styles.openSourceBulletTextColumn}>
-              <Text
-                hyphenationCallback={preserveWholeWords}
-                orphans={2}
-                style={props.styles.openSourceBulletText}
-                widows={2}
-              >
-                {item}
-              </Text>
-            </View>
-          </View>
-        ))}
+        <BulletList
+          items={openSource.contributions}
+          styles={props.styles}
+          spec={props.spec}
+        />
       </View>
     </Section>
   );
@@ -1195,7 +1161,11 @@ const Projects = (props: RenderProps & { index: number }) => {
       {projects.map((project, projectIndex) => (
         <View
           key={`${project.name}-${projectIndex}`}
-          style={props.styles.projectItem}
+          style={
+            projectIndex === projects.length - 1
+              ? [props.styles.projectItem, { marginBottom: 0 }]
+              : props.styles.projectItem
+          }
         >
           <View minPresenceAhead={34}>
             {hasText(project.name) && (
@@ -1212,28 +1182,11 @@ const Projects = (props: RenderProps & { index: number }) => {
               </Text>
             )}
           </View>
-          {project.details?.filter(hasText).map((detail, detailIndex) => (
-            <View
-              key={`${detailIndex}-${detail.slice(0, 12)}`}
-              style={props.styles.alignedBulletRow}
-            >
-              <View style={props.styles.alignedBulletMarker}>
-                <Text style={props.styles.alignedBulletMarkerText}>
-                  {props.spec.plain ? "-" : "•"}
-                </Text>
-              </View>
-              <View style={props.styles.alignedBulletTextColumn}>
-                <Text
-                  hyphenationCallback={preserveWholeWords}
-                  orphans={2}
-                  style={props.styles.alignedBulletText}
-                  widows={2}
-                >
-                  {detail}
-                </Text>
-              </View>
-            </View>
-          ))}
+          <BulletList
+            items={project.details}
+            styles={props.styles}
+            spec={props.spec}
+          />
         </View>
       ))}
     </Section>

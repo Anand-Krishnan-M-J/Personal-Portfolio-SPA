@@ -4,7 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import type { ResumePdfState } from "../../components/resumeBuilder/ResumePdfRenderer";
 import ResumeEditor from "../../components/resumeBuilder/editor/ResumeEditor";
+import PortfolioIcon from "../../components/portfolio/PortfolioIcon";
+import { manrope, instrument } from "../../components/portfolio/typography";
 import BrandMark from "../../components/portfolio/BrandMark";
 import {
   PRIVATE_ROBOTS_DIRECTIVE,
@@ -30,9 +33,7 @@ import {
   serializeResumeDraft,
 } from "../../components/resumeBuilder/resumeStorage";
 import {
-  CLASSIC_RESUME_TEMPLATE_COUNT,
   DEFAULT_RESUME_TEMPLATE_ID,
-  EXPRESSIVE_RESUME_TEMPLATE_COUNT,
   getResumeFileName,
   getResumeTemplate,
   resumeTemplates,
@@ -60,11 +61,17 @@ const ResumePdfProvider = dynamic(
   { ssr: false },
 );
 
-type PdfRenderState = {
-  error: string | null;
-  loading: boolean;
-  url: string | null;
-};
+const PdfPreview = dynamic(
+  () => import("../../components/resumeBuilder/PdfPreview"),
+  {
+    ssr: false,
+    loading: () => (
+      <p className={styles.viewerLoading} role="status">
+        Loading preview…
+      </p>
+    ),
+  },
+);
 
 const ResumeBuilder = () => {
   const router = useRouter();
@@ -91,7 +98,8 @@ const ResumeBuilder = () => {
   const [pdfRendererReady, setPdfRendererReady] = useState(false);
   const undoStackRef = useRef<ResumeHistorySnapshot[]>([]);
   const redoStackRef = useRef<ResumeHistorySnapshot[]>([]);
-  const previewSwitchRef = useRef<HTMLButtonElement>(null);
+  const galleryRef = useRef<HTMLDetailsElement>(null);
+  const panelSwitchRef = useRef<HTMLDivElement>(null);
   const previewSectionRef = useRef<HTMLElement>(null);
   const [, setHistoryRevision] = useState(0);
 
@@ -308,9 +316,15 @@ const ResumeBuilder = () => {
   const canUndo = undoStackRef.current.length > 0;
   const canRedo = redoStackRef.current.length > 0;
 
-  const showPdfPreview = () => {
-    setWorkspaceView("preview");
-    window.requestAnimationFrame(() => previewSwitchRef.current?.focus());
+  const switchPanel = (view: WorkspaceView) => {
+    setWorkspaceView(view);
+    // Keep the panel controls in reach when switching from a long form.
+    if ((panelSwitchRef.current?.getBoundingClientRect().top ?? 0) <= 1) {
+      panelSwitchRef.current?.scrollIntoView({
+        block: "start",
+        behavior: "instant",
+      });
+    }
   };
 
   const selectTemplate = (
@@ -436,7 +450,7 @@ const ResumeBuilder = () => {
     }
   };
 
-  const renderPdfWorkspace = (pdfState?: PdfRenderState) => {
+  const renderPdfWorkspace = (pdfState?: ResumePdfState) => {
     const pdfReady = Boolean(
       previewIsCurrent && pdfState?.url && !pdfState.loading && !pdfState.error,
     );
@@ -445,14 +459,13 @@ const ResumeBuilder = () => {
       <>
         <div className={styles.previewToolbar}>
           <div>
-            <p className={styles.eyebrow}>LIVE PDF PREVIEW</p>
-            <h2 id="preview-title">{selectedTemplate.name}</h2>
+            <h2 id="preview-title">PDF preview</h2>
             <p>
+              {previewCustomization.appearance.pageSize} · {density.label}{" "}
               {previewCustomization.appearance.density === "auto"
-                ? `${density.label} auto-density`
-                : `${density.label} density`}{" "}
-              · {Math.round(previewCustomization.appearance.lineSpacing * 100)}%
-              lines · {visibleSections} sections · {roleCount} roles
+                ? "auto-density"
+                : "density"}{" "}
+              · {visibleSections} sections · {roleCount} roles
             </p>
           </div>
 
@@ -462,7 +475,7 @@ const ResumeBuilder = () => {
               download={selectedResumeFileName}
               href={pdfState?.url ?? undefined}
             >
-              Download PDF ↓
+              <PortfolioIcon name="download" /> Download PDF
             </a>
           ) : (
             <span
@@ -478,28 +491,11 @@ const ResumeBuilder = () => {
           )}
         </div>
 
-        {selectedTemplate.id === DEFAULT_RESUME_TEMPLATE_ID && (
-          <div className={styles.legacyNote} role="note">
-            <strong>The portfolio download stays untouched.</strong>
-            <span>
-              This private Original builder copy supports the same adaptive
-              controls and natural multi-page flow as Classic.
-            </span>
-          </div>
-        )}
-
         <div className={styles.viewerShell}>
-          <div className={styles.viewerTopbar} aria-hidden="true">
-            <span />
-            <span />
-            <span />
-            <p>{selectedResumeFileName}</p>
-          </div>
-          {pdfReady ? (
-            <iframe
-              className={styles.pdfViewer}
-              src={`${pdfState?.url ?? ""}#toolbar=0`}
-              title={`${selectedTemplate.name} resume PDF preview`}
+          {pdfReady && pdfState?.blob ? (
+            <PdfPreview
+              file={pdfState.blob}
+              title={selectedTemplate.name + " resume"}
             />
           ) : (
             <div className={styles.viewerLoading}>
@@ -512,10 +508,18 @@ const ResumeBuilder = () => {
             </div>
           )}
         </div>
-        <p className={styles.mobilePreviewNote}>
-          The PDF preview is visual. Use the editor labels and Download PDF for
-          the accessible content workflow.
-        </p>
+        <div className={styles.previewFooter}>
+          <span>{selectedResumeFileName}</span>
+          {pdfReady && (
+            <a
+              href={pdfState?.url ?? undefined}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Open PDF <PortfolioIcon name="external" />
+            </a>
+          )}
+        </div>
       </>
     );
   };
@@ -538,57 +542,67 @@ const ResumeBuilder = () => {
         <meta key="theme-color" name="theme-color" content="#080a0e" />
       </Head>
 
-      <div className={styles.studio}>
-        <header className={styles.hero}>
+      <div
+        className={[styles.studio, manrope.variable, instrument.variable].join(
+          " ",
+        )}
+      >
+        <header className={styles.header}>
           <nav className={styles.nav} aria-label="Resume studio navigation">
-            <Link
-              href="/"
-              className={styles.backLink}
-              passHref
-              prefetch={false}
-            >
-              <span aria-hidden="true">←</span> Portfolio
-            </Link>
-            <span className={styles.wordmark}>
+            <Link href="/" className={styles.backLink} prefetch={false}>
               <BrandMark decorative className={styles.studioLogo} />
-              <span>Private resume studio</span>
-            </span>
+              <span>Portfolio</span>
+            </Link>
             <span className={styles.saveStatus} role="status">
               <i aria-hidden="true" /> {notice}
             </span>
           </nav>
-
-          <div className={styles.heroCopy}>
-            <div>
-              <p className={styles.kicker}>BUILD IT ONCE / SHAPE IT YOUR WAY</p>
-              <h1>
-                One career.
-                <span>Sixteen expressions.</span>
-              </h1>
-            </div>
-            <div className={styles.heroIntro}>
-              <p>
-                Edit every line, reorder or hide sections, tune the design, and
-                let spacing react to the amount of content. Nothing leaves your
-                device.
-              </p>
-              <div className={styles.heroMeta}>
-                <span>{resumeTemplates.length} templates</span>
-                <span>{CLASSIC_RESUME_TEMPLATE_COUNT} original-style</span>
-                <span>{EXPRESSIVE_RESUME_TEMPLATE_COUNT} expressive</span>
-              </div>
-            </div>
+          <div className={styles.intro}>
+            <h1>
+              Resume <em>studio</em>
+            </h1>
+            <p>
+              Your draft stays on this device. Edits here won’t change your
+              portfolio CV.
+            </p>
           </div>
         </header>
-
         <main className={styles.main}>
-          <section className={styles.catalog} aria-labelledby="templates-title">
+          <details className={styles.catalog} ref={galleryRef}>
+            <summary>
+              <span className={styles.activeTemplate}>
+                <span
+                  className={styles.miniature}
+                  style={{ backgroundColor: selectedTemplate.background }}
+                  aria-hidden="true"
+                >
+                  <span
+                    className={styles.miniatureAccent}
+                    style={{ backgroundColor: selectedTemplate.accent }}
+                  />
+                  <span className={styles.miniatureTitle} />
+                  <span className={styles.miniatureColumns}>
+                    <span />
+                    <span />
+                  </span>
+                </span>
+                <span>
+                  <small>Template</small>
+                  <strong>{selectedTemplate.name}</strong>
+                </span>
+              </span>
+              <span className={styles.browse}>
+                Browse <span>{resumeTemplates.length} templates</span>
+                <PortfolioIcon name="chevron" />
+              </span>
+            </summary>
             <div className={styles.catalogHeader}>
-              <div>
-                <p className={styles.eyebrow}>START WITH A FORMAT</p>
-                <h2 id="templates-title">Template family</h2>
-              </div>
-              <div className={styles.filterTabs} aria-label="Filter templates">
+              <h2>Choose a template</h2>
+              <div
+                className={styles.filterTabs}
+                role="group"
+                aria-label="Filter templates"
+              >
                 {(
                   ["classic", "expressive", "all"] as ResumeTemplateFilter[]
                 ).map((filter) => (
@@ -599,7 +613,7 @@ const ResumeBuilder = () => {
                     type="button"
                   >
                     {filter === "classic"
-                      ? "Original-style"
+                      ? "Classic"
                       : filter === "expressive"
                         ? "Expressive"
                         : "All"}
@@ -609,7 +623,7 @@ const ResumeBuilder = () => {
             </div>
 
             <div className={styles.templateRail}>
-              {filteredTemplates.map((template, index) => {
+              {filteredTemplates.map((template) => {
                 const isSelected = template.id === selectedTemplate.id;
                 return (
                   <button
@@ -618,7 +632,14 @@ const ResumeBuilder = () => {
                       isSelected ? styles.templateCardSelected : ""
                     }`}
                     key={template.id}
-                    onClick={() => selectTemplate(template.id)}
+                    onClick={() => {
+                      selectTemplate(template.id);
+                      const gallery = galleryRef.current;
+                      if (gallery) {
+                        gallery.open = false;
+                        gallery.querySelector("summary")?.focus();
+                      }
+                    }}
                     type="button"
                   >
                     <span
@@ -637,41 +658,33 @@ const ResumeBuilder = () => {
                       </span>
                     </span>
                     <span className={styles.cardContent}>
-                      <span className={styles.cardTopline}>
-                        <span>{String(index + 1).padStart(2, "0")}</span>
-                        <span>
-                          {template.isDefault
-                            ? "DEFAULT"
-                            : template.family === "classic"
-                              ? "CLASSIC"
-                              : "ALT"}
-                        </span>
-                      </span>
                       <strong>{template.name}</strong>
-                      <small>{template.layout}</small>
-                      <p>{template.description}</p>
+                      <span>{template.description}</span>
                     </span>
                     <span className={styles.selectMark} aria-hidden="true">
-                      {isSelected ? "●" : "○"}
+                      {isSelected ? "✓" : ""}
                     </span>
                   </button>
                 );
               })}
             </div>
-          </section>
-
-          <div className={styles.viewSwitch} aria-label="Resume workspace view">
+          </details>
+          <div
+            ref={panelSwitchRef}
+            className={styles.viewSwitch}
+            role="group"
+            aria-label="Resume workspace view"
+          >
             <button
               aria-pressed={workspaceView === "edit"}
-              onClick={() => setWorkspaceView("edit")}
+              onClick={() => switchPanel("edit")}
               type="button"
             >
               Edit resume
             </button>
             <button
               aria-pressed={workspaceView === "preview"}
-              onClick={showPdfPreview}
-              ref={previewSwitchRef}
+              onClick={() => switchPanel("preview")}
               type="button"
             >
               Preview PDF
@@ -693,7 +706,6 @@ const ResumeBuilder = () => {
                 jsonError={parsedJson.error}
                 jsonString={jsonString}
                 onApplyJson={applyJson}
-                onClose={showPdfPreview}
                 onCustomizationChange={updateCustomization}
                 onDataChange={updateData}
                 onExport={exportStudio}

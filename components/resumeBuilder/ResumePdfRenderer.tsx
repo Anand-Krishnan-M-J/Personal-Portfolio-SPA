@@ -12,6 +12,7 @@ type ResumePdfProps = {
 };
 
 export type ResumePdfState = {
+  blob: Blob | null;
   error: string | null;
   loading: boolean;
   url: string | null;
@@ -48,6 +49,7 @@ export const ResumePdfProvider = ({
   const [instance] = usePDF({ document });
 
   return children({
+    blob: instance.blob,
     error: instance.error ? String(instance.error) : null,
     loading: instance.loading,
     url: instance.url,

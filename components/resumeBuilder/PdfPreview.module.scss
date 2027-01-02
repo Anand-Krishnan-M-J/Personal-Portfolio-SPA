@@ -1,0 +1,73 @@
+.preview {
+  height: 100%;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.sheet {
+  overflow: auto;
+  display: flex;
+  padding: clamp(0.5rem, 1.5vw, 1.5rem);
+  canvas {
+    flex: none;
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    margin: auto;
+  }
+  canvas[hidden] {
+    display: none;
+  }
+  &[data-zoom="true"] canvas {
+    width: 180%;
+    height: auto;
+    max-height: none;
+    max-width: none;
+    align-self: flex-start;
+  }
+}
+.message {
+  color: var(--muted);
+  font-size: 0.9rem;
+  padding: 1.2rem;
+  margin: auto;
+  text-align: center;
+}
+.controls {
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.25rem var(--pad);
+  color: var(--muted);
+  font-size: 0.8rem;
+  button {
+    color: var(--accent);
+    border: 0;
+    min-height: 44px;
+    min-width: 44px;
+    border-radius: 0.45rem;
+    background: transparent;
+    font-weight: 700;
+  }
+  button:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+  button:hover:not(:disabled) {
+    background: #ffffff09;
+  }
+  button:last-child {
+    margin-left: auto;
+  }
+}
+@media (max-width: 420px) {
+  .controls {
+    gap: 0.2rem;
+    padding-inline: 0.45rem;
+  }
+}

@@ -1,6 +1,6 @@
-import localFont from "next/font/local";
 import Image from "next/image";
 
+import { manrope, instrument } from "./typography";
 import Portrait from "./Portrait";
 import SectionTitle from "./SectionTitle";
 
@@ -16,21 +16,6 @@ import Experience from "./Experience";
 import PortfolioHeader from "./PortfolioHeader";
 import PortfolioIcon from "./PortfolioIcon";
 import styles from "./PortfolioHome.module.scss";
-
-const manrope = localFont({
-  src: "./fonts/manrope-latin-wght-normal.woff2",
-  weight: "200 800",
-  variable: "--sans",
-  display: "swap",
-});
-const instrument = localFont({
-  src: "./fonts/instrument-serif-latin-400-italic.woff2",
-  style: "italic",
-  weight: "400",
-  variable: "--serif",
-  display: "swap",
-  adjustFontFallback: "Times New Roman",
-});
 
 const { about, contact, footer, header, hero, skills, work } = homepageCopy;
 const { identity, project } = portfolioConfig;
