@@ -5,7 +5,7 @@ export type ResumeTemplateDefinition = {
   id: string;
   family: "classic" | "expressive";
   isDefault?: boolean;
-  layout: string;
+  layout: "left" | "right" | "single";
   name: string;
 };
 
@@ -38,164 +38,148 @@ export const getResumeFileName = (
 /** Lightweight catalog used by the editor before the PDF engine is needed. */
 export const resumeTemplates: ResumeTemplateDefinition[] = [
   {
-    accent: "#3498db",
+    accent: "#156aab",
     background: "#ffffff",
-    description:
-      "An adaptive builder clone of the portfolio resume; the homepage download remains unchanged.",
+    description: "Two columns with a career timeline and contact icons.",
     family: "classic",
     id: DEFAULT_RESUME_TEMPLATE_ID,
     isDefault: true,
-    layout: "Adaptive legacy clone",
+    layout: "right",
     name: "Original",
   },
   {
-    accent: "#3498db",
+    accent: "#156aab",
     background: "#ffffff",
-    description:
-      "The original card-and-timeline language with larger type and natural multi-page flow.",
+    description: "Roomier cards and a clear separation between jobs.",
     family: "classic",
     id: "classic-airy",
-    layout: "Adaptive classic",
+    layout: "right",
     name: "Classic Airy",
   },
   {
-    accent: "#3498db",
+    accent: "#156aab",
     background: "#ffffff",
-    description:
-      "The familiar original structure with tighter, content-aware spacing for fast scanning.",
+    description: "Tighter spacing for more roles and skills.",
     family: "classic",
     id: "classic-compact",
-    layout: "Compact classic",
+    layout: "right",
     name: "Classic Compact",
   },
   {
     accent: "#173f6d",
     background: "#f8fafc",
-    description:
-      "Original-style cards and timeline with a deeper navy engineering palette.",
+    description: "Navy headings on a light background.",
     family: "classic",
     id: "classic-navy",
-    layout: "Navy classic",
+    layout: "right",
     name: "Classic Navy",
   },
   {
     accent: "#30363d",
     background: "#ffffff",
-    description:
-      "A print-friendly grayscale interpretation that keeps the original hierarchy intact.",
+    description: "Grayscale cards for black and white printing.",
     family: "classic",
     id: "classic-mono",
-    layout: "Monochrome classic",
+    layout: "right",
     name: "Classic Mono",
   },
   {
-    accent: "#3498db",
+    accent: "#156aab",
     background: "#ffffff",
-    description:
-      "The original visual grammar with the supporting column moved to the left.",
+    description: "Skills on the left and work history on the right.",
     family: "classic",
     id: "classic-reverse",
-    layout: "Reverse classic",
+    layout: "left",
     name: "Classic Reverse",
   },
   {
     accent: "#2563eb",
     background: "#eaf2ff",
-    description:
-      "A crisp impact timeline that keeps career outcomes in the visual foreground.",
+    description: "Numbered sections and a blue timeline.",
     family: "expressive",
     id: "signal-timeline",
-    layout: "Impact timeline",
+    layout: "right",
     name: "Signal Timeline",
   },
   {
     accent: "#06b6d4",
     background: "#071827",
-    description:
-      "A technical, blueprint-inspired layout for architecture and platform work.",
+    description: "Monospaced type on a dark blue page.",
     family: "expressive",
     id: "systems-blueprint",
-    layout: "Technical sidebar",
+    layout: "left",
     name: "Systems Blueprint",
   },
   {
-    accent: "#ef233c",
+    accent: "#bf1731",
     background: "#f4f4f2",
-    description:
-      "Strong typography, disciplined spacing, and a modern editorial grid.",
+    description: "Bold headings with red accents and strong rules.",
     family: "expressive",
     id: "swiss-grid",
-    layout: "Swiss single-column",
+    layout: "single",
     name: "Swiss Grid",
   },
   {
     accent: "#9a6b2f",
     background: "#f1ede5",
-    description:
-      "A restrained senior-engineer format with classic typography and quiet authority.",
+    description: "Serif type with understated gold headings.",
     family: "expressive",
     id: "executive-slate",
-    layout: "Executive narrative",
+    layout: "single",
     name: "Executive Slate",
   },
   {
     accent: "#65f28b",
     background: "#0b0f14",
-    description:
-      "A dark terminal aesthetic that still reads like a polished engineering resume.",
+    description: "Monospaced text with green headings on charcoal.",
     family: "expressive",
     id: "terminal-craft",
-    layout: "Terminal split",
+    layout: "right",
     name: "Terminal Craft",
   },
   {
     accent: "#3155a6",
     background: "#f6f0e8",
-    description:
-      "Magazine-like hierarchy for a career story with experience as the lead feature.",
+    description: "Serif headings and numbered sections on ivory.",
     family: "expressive",
     id: "editorial-engineer",
-    layout: "Editorial spread",
+    layout: "single",
     name: "Editorial Engineer",
   },
   {
-    accent: "#f97316",
+    accent: "#b4400b",
     background: "#fff1e8",
-    description:
-      "Outcome-led cards make scale, conversion, reach, and delivery work easy to scan.",
+    description: "Warm accents and separate cards for each company.",
     family: "expressive",
     id: "metric-impact",
-    layout: "Metric cards",
+    layout: "left",
     name: "Metric Impact",
   },
   {
     accent: "#7c3aed",
     background: "#f0e8ff",
-    description:
-      "An expressive purple system balancing personality with professional structure.",
+    description: "Purple headings and a light skills sidebar.",
     family: "expressive",
     id: "aurora-columns",
-    layout: "Aurora columns",
+    layout: "right",
     name: "Aurora Columns",
   },
   {
     accent: "#111111",
     background: "#ffffff",
-    description:
-      "A clean, single-column, low-decoration option designed for ATS parsing.",
+    description: "Simple headings and text lists for automated screening.",
     family: "expressive",
     id: "monochrome-ats",
-    layout: "ATS single-column",
+    layout: "single",
     name: "Monochrome ATS",
   },
   {
     accent: "#0f766e",
     background: "#dff4f1",
-    description:
-      "A dense, fast-scanning composition for referrals and time-constrained reviewers.",
+    description: "Compact spacing and a teal sidebar.",
     family: "expressive",
     id: "compact-one-page",
-    layout: "Compact sidebar",
+    layout: "left",
     name: "Compact One-Page",
   },
 ];

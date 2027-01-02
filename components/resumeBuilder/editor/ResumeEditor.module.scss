@@ -31,6 +31,7 @@
 }
 .utilityBar {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
   padding: 0.75rem var(--pad);
   border-bottom: 1px solid var(--line);
@@ -146,7 +147,6 @@
   }
 }
 
-.editorSection,
 .designGroup {
   overflow: hidden;
   border: 1px solid var(--editor-line);
@@ -154,42 +154,163 @@
   background: var(--editor-panel-soft);
 }
 
-.sectionHeading {
-  font: inherit;
+.contentPanels,
+.editorSection,
+.sectionBody,
+.entryPicker {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
-
-.sectionToggle {
-  width: 100%;
-  min-height: 64px;
-  display: flex;
-  gap: 1rem;
+.sectionPicker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px 44px;
+  gap: 0.5rem;
   align-items: center;
-  justify-content: space-between;
-  padding: 0.8rem 1rem;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
-  font: inherit;
-  text-align: left;
-
-  > span:first-child {
-    min-width: 0;
+  label {
+    grid-column: 1/-1;
     display: flex;
-    flex-direction: column;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-weight: 650;
   }
-
-  strong {
+  label span {
+    font-variant-numeric: tabular-nums;
+  }
+  button,
+  select {
+    min-width: 0;
+    min-height: 44px;
+    border-radius: 0.65rem;
+    background: var(--editor-panel-soft);
+    border: 1px solid var(--line);
+    color: var(--accent);
+    font-size: 1.2rem;
+  }
+  select {
+    width: 100%;
+    font-size: 1rem;
+    font-weight: 750;
+    padding: 0.55rem 0.65rem;
+    color: inherit;
+    border-color: #745441;
+  }
+  button:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+.sectionHint {
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--muted);
+  margin: 0.7rem 0 1.15rem;
+}
+.sectionBody {
+  gap: 1rem;
+}
+.entryPicker {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.6rem;
+  align-items: end;
+  select {
+    min-width: 0;
+    text-overflow: ellipsis;
+  }
+}
+.entryPicker .addButton {
+  font-size: 0.84rem;
+  min-height: 46px;
+  padding-inline: 0.75rem;
+}
+.sectionBody .entryCard,
+.sectionBody .nestedCard,
+.sectionBody .listEditor {
+  padding: 0;
+  border: 0;
+  background: none;
+  border-radius: 0;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.sectionBody .entryCard {
+  gap: 1rem;
+}
+.sectionBody .nestedCard legend,
+.sectionBody .entryHeader > div:first-child,
+.sectionBody .entryHeader > h4 {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.sectionBody .entryHeader,
+.sectionBody .entryActions {
+  justify-content: flex-start;
+}
+.entryActions {
+  gap: 0.5rem;
+  .removeTextButton {
+    margin-left: auto;
+  }
+}
+.sectionBody .listRow {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 0.45rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.65rem;
+  label {
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 650;
+  }
+  input,
+  textarea {
+    grid-column: 1/-1;
+    min-width: 0;
+  }
+  textarea {
+    min-height: 6.3rem;
+    resize: vertical;
+    field-sizing: content;
+    max-height: 25rem;
+  }
+}
+.listHeading {
+  flex-wrap: wrap;
+  button {
+    border: 0;
+    color: var(--accent);
+    background: transparent;
+    min-height: 44px;
+    font-size: 0.83rem;
+    font-weight: 750;
+  }
+}
+.listEditor .field textarea {
+  min-height: 11rem;
+}
+.sectionPicker select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@container editor (max-width: 24rem) {
+  .entryPicker {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sectionPicker {
+    gap: 0.3rem;
+  }
+  .sectionPicker select {
+    padding-inline: 0.35rem;
     font-size: 1rem;
   }
-
-  small {
-    margin-top: 0.2rem;
-    color: var(--editor-muted);
-    font-size: 0.8rem;
+  .sectionBody .listRow {
+    column-gap: 0.2rem;
   }
 }
-
 .designGroupHeader {
   display: flex;
   gap: 1rem;
@@ -258,25 +379,6 @@
   }
 }
 
-.sectionToggleMark {
-  width: 34px;
-  height: 34px;
-  display: grid;
-  flex: 0 0 auto;
-  place-items: center;
-  border: 1px solid var(--editor-line);
-  border-radius: 50%;
-  color: var(--editor-acid);
-  font-size: 1.15rem;
-}
-
-.sectionBody {
-  display: grid;
-  gap: 0.9rem;
-  padding: 1rem;
-  border-top: 1px solid var(--editor-line);
-}
-
 .fieldGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -289,6 +391,7 @@
   min-width: 0;
   display: grid;
   gap: 0.4rem;
+  grid-template-columns: minmax(0, 1fr);
   color: #d8d1c9;
   font-size: 0.8rem;
   font-weight: 720;
@@ -298,6 +401,7 @@
 .field input,
 .field textarea,
 .field select,
+.listRow textarea,
 .listRow input {
   width: 100%;
   min-height: 44px;
@@ -315,7 +419,12 @@
 
 .field textarea {
   min-height: 7rem;
+  field-sizing: content;
+  max-height: 24rem;
   resize: vertical;
+}
+.field textarea[rows="2"] {
+  min-height: 4.5rem;
 }
 
 .field input::placeholder,
@@ -327,6 +436,7 @@
 .field input:focus,
 .field textarea:focus,
 .field select:focus,
+.listRow textarea:focus,
 .listRow input:focus {
   border-color: var(--editor-acid);
   box-shadow: 0 0 0 3px rgba(200, 154, 112, 0.11);
@@ -360,8 +470,7 @@
 }
 
 .entryHeader,
-.listHeading,
-.subsectionHeading {
+.listHeading {
   display: flex;
   gap: 0.75rem;
   align-items: center;
@@ -388,8 +497,7 @@
 }
 
 .entryIndex,
-.listHeading span,
-.subsectionHeading span {
+.listHeading span {
   color: var(--editor-acid);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.8rem;
@@ -409,16 +517,6 @@
 .applyButton:disabled {
   cursor: not-allowed;
   opacity: 0.35;
-}
-
-.subsectionHeading {
-  padding-top: 0.25rem;
-
-  h5 {
-    font-size: 0.8rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
 }
 
 .listHeading h4 {
@@ -452,11 +550,6 @@
     color: var(--editor-acid);
     font-size: 1rem;
   }
-}
-
-.primaryAddButton {
-  border-color: rgba(200, 154, 112, 0.45);
-  background: rgba(200, 154, 112, 0.08);
 }
 
 .sectionList {
@@ -631,8 +724,7 @@
   background: #ffd3b2;
 }
 .editor button:hover:not(:disabled):not(.applyButton),
-.utilityButton:hover,
-.sectionToggle:hover {
+.utilityButton:hover {
   border-color: rgba(200, 154, 112, 0.45);
   background-color: rgba(200, 154, 112, 0.065);
 }
@@ -653,12 +745,6 @@
   .sectionRow .field input {
     min-width: 0;
   }
-  .listRow {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  .listRow input {
-    grid-column: 1 / -1;
-  }
   .entryHeader {
     align-items: flex-start;
     flex-direction: column;
@@ -669,19 +755,6 @@
   }
   .entryHeader > div:first-child {
     width: 100%;
-  }
-  .sectionBody .entryCard,
-  .nestedCard,
-  .listEditor {
-    padding: 0.8rem 0;
-    border: none;
-    border-radius: 0;
-    background: transparent;
-  }
-  .entryCard + .entryCard,
-  .listEditor + .listEditor,
-  .nestedCard + .nestedCard {
-    border-top: 1px solid var(--line);
   }
   .fieldGrid,
   .colorFields {
@@ -700,8 +773,7 @@
   .presetGrid {
     grid-template-columns: 1fr;
   }
-  .tabPanel,
-  .sectionBody {
+  .tabPanel {
     padding: 0.85rem;
   }
   .tabs {
@@ -720,6 +792,7 @@
     min-height: 4.6rem;
   }
   .field :is(input, textarea, select),
+  .listRow textarea,
   .listRow input,
   .field .jsonEditor {
     font-size: 1rem !important;
@@ -727,7 +800,6 @@
 }
 @container editor (max-width: 25rem) {
   .editorHeader,
-  .sectionBody,
   .tabPanel {
     padding: 0.72rem;
   }
@@ -761,9 +833,6 @@
 }
 
 @container editor (max-width:21rem) {
-  .utilityBar {
-    flex-wrap: wrap;
-  }
   .utilityButton {
     padding-inline: 0.55rem;
   }
@@ -780,17 +849,6 @@
     grid-column: 1/-1;
     grid-row: auto;
     justify-content: start;
-  }
-  .sectionToggle {
-    padding: 0.85rem;
-    gap: 0.5rem;
-  }
-  .entryActions {
-    justify-content: space-between;
-  }
-  .sectionToggleMark {
-    width: 26px;
-    height: 26px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

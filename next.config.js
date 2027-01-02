@@ -11,20 +11,22 @@ const apexHostname = canonicalHostname.startsWith("www.")
 const isDevelopment = process.env.NODE_ENV !== "production";
 const privateRobotsDirective =
   "noindex, nofollow, noarchive, nosnippet, noimageindex";
-const contentSecurityPolicy = [
-  "default-src 'self'",
-  "base-uri 'self'",
-  `connect-src 'self'${isDevelopment ? " ws: wss:" : ""}`,
-  "font-src 'self' data:",
-  "form-action 'self'",
-  "frame-ancestors 'none'",
-  "frame-src 'self' blob:",
-  "img-src 'self' data: blob:",
-  "object-src 'none'",
-  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isDevelopment ? " 'unsafe-eval'" : ""}`,
-  "style-src 'self' 'unsafe-inline'",
-  "worker-src 'self' blob:",
-].join("; ");
+const contentSecurityPolicy = (resumeStudio = false) =>
+  [
+    "default-src 'self'",
+    "base-uri 'self'",
+    // Yoga fetches its bundled WebAssembly from a data URL in Resume Studio.
+    `connect-src 'self'${resumeStudio ? " data:" : ""}${isDevelopment ? " ws: wss:" : ""}`,
+    "font-src 'self' data:",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+    "frame-src 'self' blob:",
+    "img-src 'self' data: blob:",
+    "object-src 'none'",
+    `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isDevelopment ? " 'unsafe-eval'" : ""}`,
+    "style-src 'self' 'unsafe-inline'",
+    "worker-src 'self' blob:",
+  ].join("; ");
 
 module.exports = {
   output: "standalone",
@@ -92,7 +94,7 @@ module.exports = {
           },
           {
             key: "Content-Security-Policy",
-            value: contentSecurityPolicy,
+            value: contentSecurityPolicy(),
           },
           {
             key: "Strict-Transport-Security",
@@ -103,6 +105,10 @@ module.exports = {
       {
         source: "/resume-builder/:path*",
         headers: [
+          {
+            key: "Content-Security-Policy",
+            value: contentSecurityPolicy(true),
+          },
           {
             key: "X-Robots-Tag",
             value: privateRobotsDirective,

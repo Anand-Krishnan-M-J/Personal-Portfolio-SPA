@@ -5,6 +5,7 @@ import { useRouter } from "next/router";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import type { ResumePdfState } from "../../components/resumeBuilder/ResumePdfRenderer";
+import TemplatePicker from "../../components/resumeBuilder/editor/TemplatePicker";
 import ResumeEditor from "../../components/resumeBuilder/editor/ResumeEditor";
 import PortfolioIcon from "../../components/portfolio/PortfolioIcon";
 import { manrope, instrument } from "../../components/portfolio/typography";
@@ -36,7 +37,6 @@ import {
   DEFAULT_RESUME_TEMPLATE_ID,
   getResumeFileName,
   getResumeTemplate,
-  resumeTemplates,
 } from "../../components/resumeBuilder/templates/catalog";
 import {
   CVData,
@@ -86,7 +86,6 @@ const ResumeBuilder = () => {
   const [previewTemplateId, setPreviewTemplateId] = useState(
     DEFAULT_RESUME_TEMPLATE_ID,
   );
-  const [previewRevision, setPreviewRevision] = useState(0);
   const [jsonString, setJsonString] = useState(defaultJson);
   const [notice, setNotice] = useState("Your draft stays on this device.");
   const [selectedTemplateId, setSelectedTemplateId] = useState(
@@ -98,7 +97,7 @@ const ResumeBuilder = () => {
   const [pdfRendererReady, setPdfRendererReady] = useState(false);
   const undoStackRef = useRef<ResumeHistorySnapshot[]>([]);
   const redoStackRef = useRef<ResumeHistorySnapshot[]>([]);
-  const galleryRef = useRef<HTMLDetailsElement>(null);
+  const lastInput = useRef<{ field: Element; time: number } | null>(null);
   const panelSwitchRef = useRef<HTMLDivElement>(null);
   const previewSectionRef = useRef<HTMLElement>(null);
   const [, setHistoryRevision] = useState(0);
@@ -131,6 +130,7 @@ const ResumeBuilder = () => {
     if (queryValue) {
       const queryTemplate = getResumeTemplate(queryValue);
       setSelectedTemplateId(queryTemplate.id);
+      setPreviewTemplateId(queryTemplate.id);
       setTemplateFilter(queryTemplate.family);
     }
   }, [router.isReady, router.query.template]);
@@ -153,8 +153,7 @@ const ResumeBuilder = () => {
       setPreviewData(data);
       setPreviewCustomization(customization);
       setPreviewTemplateId(selectedTemplateId);
-      setPreviewRevision((revision) => revision + 1);
-    }, 260);
+    }, 220);
     return () => window.clearTimeout(timer);
   }, [
     customization,
@@ -167,20 +166,24 @@ const ResumeBuilder = () => {
 
   useEffect(() => {
     if (!draftReady) return undefined;
+    const persist = () =>
+      saveResumeDraft({ customization, data, templateId: selectedTemplateId });
     const timer = window.setTimeout(() => {
-      const saved = saveResumeDraft({
-        customization,
-        data,
-        templateId: selectedTemplateId,
-      });
+      const saved = persist();
       setNotice(
         saved
           ? "Saved locally."
           : "Local save unavailable. Export JSON to keep your changes.",
       );
-    }, 500);
-    return () => window.clearTimeout(timer);
-  }, [customization, data, draftReady, selectedTemplateId]);
+    }, 300);
+    window.addEventListener("pagehide", persist);
+    router.events.on("routeChangeStart", persist);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("pagehide", persist);
+      router.events.off("routeChangeStart", persist);
+    };
+  }, [customization, data, draftReady, selectedTemplateId, router.events]);
 
   useEffect(() => {
     if (pdfRendererReady) return undefined;
@@ -238,24 +241,24 @@ const ResumeBuilder = () => {
     selectedTemplateId,
     previewTemplateId,
   );
-  const filteredTemplates = resumeTemplates.filter(
-    (template) =>
-      templateFilter === "all" || template.family === templateFilter,
-  );
-  const visibleSections = customization.sections.filter(
-    (section) => section.visible,
-  ).length;
-  const roleCount =
-    data.experience?.reduce(
-      (total, company) => total + (company.roles?.length || 0),
-      0,
-    ) || 0;
-
   const refreshHistoryControls = () => {
     setHistoryRevision((revision) => revision + 1);
   };
 
   const rememberCurrentDraft = (includeTemplate = false) => {
+    // A single undo should restore a field after a burst of typing.
+    const field = document.activeElement;
+    const time = Date.now();
+    const previous = lastInput.current;
+    if (
+      !includeTemplate &&
+      field?.matches("input:not([type=checkbox]), textarea")
+    ) {
+      lastInput.current = { field, time };
+      if (previous?.field === field && time - previous.time < 700) return;
+    } else {
+      lastInput.current = null;
+    }
     undoStackRef.current = [
       ...undoStackRef.current.slice(-(HISTORY_LIMIT - 1)),
       createResumeHistorySnapshot(
@@ -273,6 +276,7 @@ const ResumeBuilder = () => {
     snapshot: ResumeHistorySnapshot,
     message: string,
   ) => {
+    lastInput.current = null;
     setData(snapshot.data);
     setCustomization(snapshot.customization);
     setJsonString(JSON.stringify(snapshot.data, null, 2));
@@ -342,6 +346,7 @@ const ResumeBuilder = () => {
       refreshHistoryControls();
     }
     setSelectedTemplateId(template.id);
+    setPreviewTemplateId(template.id);
     if (nextFilter) setTemplateFilter(nextFilter);
     const nextQuery = { ...router.query };
     if (template.id === DEFAULT_RESUME_TEMPLATE_ID) {
@@ -379,17 +384,23 @@ const ResumeBuilder = () => {
     setNotice("Advanced JSON applied.");
   };
 
+  const startBlank = () => {
+    rememberCurrentDraft(true);
+    const empty = normalizeCVData({});
+    setData(empty);
+    setCustomization(createDefaultCustomization());
+    setJsonString(JSON.stringify(empty, null, 2));
+    setNotice("Started a blank resume.");
+  };
+
   const resetStudio = () => {
-    undoStackRef.current = [];
-    redoStackRef.current = [];
-    refreshHistoryControls();
+    rememberCurrentDraft(true);
     const nextCustomization = createDefaultCustomization();
     setData(initialData);
     setCustomization(nextCustomization);
     setPreviewData(initialData);
     setPreviewCustomization(nextCustomization);
     setPreviewTemplateId(DEFAULT_RESUME_TEMPLATE_ID);
-    setPreviewRevision((revision) => revision + 1);
     setJsonString(defaultJson);
     setTemplateFilter("classic");
     selectTemplate(DEFAULT_RESUME_TEMPLATE_ID);
@@ -461,11 +472,9 @@ const ResumeBuilder = () => {
           <div>
             <h2 id="preview-title">PDF preview</h2>
             <p>
+              {selectedTemplate.name} ·{" "}
               {previewCustomization.appearance.pageSize} · {density.label}{" "}
-              {previewCustomization.appearance.density === "auto"
-                ? "auto-density"
-                : "density"}{" "}
-              · {visibleSections} sections · {roleCount} roles
+              density
             </p>
           </div>
 
@@ -492,7 +501,7 @@ const ResumeBuilder = () => {
         </div>
 
         <div className={styles.viewerShell}>
-          {pdfReady && pdfState?.blob ? (
+          {pdfState?.blob ? (
             <PdfPreview
               file={pdfState.blob}
               title={selectedTemplate.name + " resume"}
@@ -509,7 +518,13 @@ const ResumeBuilder = () => {
           )}
         </div>
         <div className={styles.previewFooter}>
-          <span>{selectedResumeFileName}</span>
+          <span role="status">
+            {pdfReady
+              ? selectedResumeFileName
+              : pdfState?.error
+                ? "Unable to update the PDF. Check the last edit."
+                : "Updating the PDF…"}
+          </span>
           {pdfReady && (
             <a
               href={pdfState?.url ?? undefined}
@@ -568,107 +583,18 @@ const ResumeBuilder = () => {
           </div>
         </header>
         <main className={styles.main}>
-          <details className={styles.catalog} ref={galleryRef}>
-            <summary>
-              <span className={styles.activeTemplate}>
-                <span
-                  className={styles.miniature}
-                  style={{ backgroundColor: selectedTemplate.background }}
-                  aria-hidden="true"
-                >
-                  <span
-                    className={styles.miniatureAccent}
-                    style={{ backgroundColor: selectedTemplate.accent }}
-                  />
-                  <span className={styles.miniatureTitle} />
-                  <span className={styles.miniatureColumns}>
-                    <span />
-                    <span />
-                  </span>
-                </span>
-                <span>
-                  <small>Template</small>
-                  <strong>{selectedTemplate.name}</strong>
-                </span>
-              </span>
-              <span className={styles.browse}>
-                Browse <span>{resumeTemplates.length} templates</span>
-                <PortfolioIcon name="chevron" />
-              </span>
-            </summary>
-            <div className={styles.catalogHeader}>
-              <h2>Choose a template</h2>
-              <div
-                className={styles.filterTabs}
-                role="group"
-                aria-label="Filter templates"
-              >
-                {(
-                  ["classic", "expressive", "all"] as ResumeTemplateFilter[]
-                ).map((filter) => (
-                  <button
-                    aria-pressed={templateFilter === filter}
-                    key={filter}
-                    onClick={() => setTemplateFilter(filter)}
-                    type="button"
-                  >
-                    {filter === "classic"
-                      ? "Classic"
-                      : filter === "expressive"
-                        ? "Expressive"
-                        : "All"}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className={styles.templateRail}>
-              {filteredTemplates.map((template) => {
-                const isSelected = template.id === selectedTemplate.id;
-                return (
-                  <button
-                    aria-pressed={isSelected}
-                    className={`${styles.templateCard} ${
-                      isSelected ? styles.templateCardSelected : ""
-                    }`}
-                    key={template.id}
-                    onClick={() => {
-                      selectTemplate(template.id);
-                      const gallery = galleryRef.current;
-                      if (gallery) {
-                        gallery.open = false;
-                        gallery.querySelector("summary")?.focus();
-                      }
-                    }}
-                    type="button"
-                  >
-                    <span
-                      className={styles.miniature}
-                      style={{ backgroundColor: template.background }}
-                      aria-hidden="true"
-                    >
-                      <span
-                        className={styles.miniatureAccent}
-                        style={{ backgroundColor: template.accent }}
-                      />
-                      <span className={styles.miniatureTitle} />
-                      <span className={styles.miniatureColumns}>
-                        <span />
-                        <span />
-                      </span>
-                    </span>
-                    <span className={styles.cardContent}>
-                      <strong>{template.name}</strong>
-                      <span>{template.description}</span>
-                    </span>
-                    <span className={styles.selectMark} aria-hidden="true">
-                      {isSelected ? "✓" : ""}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </details>
+          <TemplatePicker
+            template={selectedTemplate}
+            filter={templateFilter}
+            onFilter={setTemplateFilter}
+            onChoose={(id) => {
+              if (id === selectedTemplateId) return;
+              rememberCurrentDraft(true);
+              selectTemplate(id);
+              if (window.matchMedia("(max-width: 1050px)").matches)
+                switchPanel("preview");
+            }}
+          />
           <div
             ref={panelSwitchRef}
             className={styles.viewSwitch}
@@ -699,6 +625,7 @@ const ResumeBuilder = () => {
               aria-label="Resume editor"
             >
               <ResumeEditor
+                templateId={selectedTemplate.id}
                 canRedo={canRedo}
                 canUndo={canUndo}
                 customization={customization}
@@ -713,6 +640,7 @@ const ResumeBuilder = () => {
                 onJsonChange={setJsonString}
                 onRedo={redoEditorChange}
                 onReset={resetStudio}
+                onStartBlank={startBlank}
                 onUndo={undoEditorChange}
               />
             </section>
@@ -728,7 +656,6 @@ const ResumeBuilder = () => {
                 <ResumePdfProvider
                   customization={previewCustomization}
                   data={previewData}
-                  key={previewRevision}
                   templateId={previewTemplateId}
                 >
                   {renderPdfWorkspace}

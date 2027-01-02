@@ -44,6 +44,7 @@ export type TemplateSpec = {
   companyCards?: boolean;
   condense?: boolean;
   contactIcons?: boolean;
+  isPortfolioDownload?: boolean;
   dense?: boolean;
   displayFont: "Helvetica" | "Times-Roman" | "Courier";
   fontBias?: number;
@@ -68,6 +69,8 @@ export type TemplateSpec = {
 const specs: { [key: string]: TemplateSpec } = {
   signal: {
     adaptivePageFill: true,
+    baseFontSize: 8.85,
+    spacingBias: 1.13,
     accent: "#2563eb",
     background: "#f8fafc",
     boundedColumnRhythm: true,
@@ -86,6 +89,8 @@ const specs: { [key: string]: TemplateSpec } = {
   },
   blueprint: {
     adaptivePageFill: true,
+    baseFontSize: 8.55,
+    spacingBias: 1.04,
     accent: "#06b6d4",
     background: "#071827",
     boundedColumnRhythm: true,
@@ -106,7 +111,9 @@ const specs: { [key: string]: TemplateSpec } = {
   },
   swiss: {
     adaptivePageFill: true,
-    accent: "#ef233c",
+    baseFontSize: 8.5,
+    spacingBias: 1,
+    accent: "#bf1731",
     background: "#ffffff",
     card: "#ffffff",
     condense: true,
@@ -124,6 +131,8 @@ const specs: { [key: string]: TemplateSpec } = {
   },
   executive: {
     adaptivePageFill: true,
+    baseFontSize: 8.6,
+    spacingBias: 1.01,
     accent: "#9a6b2f",
     background: "#fbfaf7",
     card: "#ffffff",
@@ -140,6 +149,8 @@ const specs: { [key: string]: TemplateSpec } = {
   },
   terminal: {
     adaptivePageFill: true,
+    baseFontSize: 8.55,
+    spacingBias: 1.04,
     accent: "#65f28b",
     background: "#0b0f14",
     boundedColumnRhythm: true,
@@ -159,6 +170,8 @@ const specs: { [key: string]: TemplateSpec } = {
   },
   editorial: {
     adaptivePageFill: true,
+    baseFontSize: 8.55,
+    spacingBias: 1,
     accent: "#3155a6",
     background: "#f6f0e8",
     card: "#fffdf8",
@@ -176,7 +189,9 @@ const specs: { [key: string]: TemplateSpec } = {
   },
   metric: {
     adaptivePageFill: true,
-    accent: "#f97316",
+    baseFontSize: 9.25,
+    spacingBias: 1.18,
+    accent: "#b4400b",
     background: "#fffaf5",
     boundedColumnRhythm: true,
     card: "#ffffff",
@@ -195,6 +210,8 @@ const specs: { [key: string]: TemplateSpec } = {
   },
   aurora: {
     adaptivePageFill: true,
+    baseFontSize: 8.85,
+    spacingBias: 1.13,
     accent: "#7c3aed",
     background: "#fbf8ff",
     boundedColumnRhythm: true,
@@ -212,6 +229,8 @@ const specs: { [key: string]: TemplateSpec } = {
   },
   ats: {
     adaptivePageFill: true,
+    baseFontSize: 8.5,
+    spacingBias: 1.02,
     accent: "#111111",
     background: "#ffffff",
     card: "#ffffff",
@@ -228,6 +247,8 @@ const specs: { [key: string]: TemplateSpec } = {
   },
   compact: {
     adaptivePageFill: true,
+    baseFontSize: 9.25,
+    spacingBias: 1.16,
     accent: "#0f766e",
     background: "#f4fbfa",
     boundedColumnRhythm: true,
@@ -514,6 +535,7 @@ const makeStyles = (
       marginTop: space(spec.dense ? 5 : 7),
     },
     contactItem: {
+      maxWidth: "100%",
       color: spec.muted,
       fontSize: clamp(baseSize * 0.86, 6.4, 8),
       lineHeight: 1.2,
@@ -522,6 +544,7 @@ const makeStyles = (
       textDecoration: "none",
     },
     contactIconItem: {
+      maxWidth: "100%",
       alignItems: "center",
       flexDirection: "row",
       marginRight: space(spec.dense ? 7 : 9),
@@ -625,7 +648,7 @@ const makeStyles = (
       paddingRight: space(spec.dense ? 2 : 3),
     },
     companyRow: {
-      alignItems: "flex-start",
+      alignItems: "baseline",
       flexDirection: "row",
       justifyContent: "space-between",
       marginBottom: space(2),
@@ -635,7 +658,16 @@ const makeStyles = (
       fontFamily: spec.headingFont,
       fontSize: clamp(baseSize * 1.3, 8.8, 11.5),
       lineHeight: 1.15,
-      width: "100%",
+      flexGrow: 1,
+      flexShrink: 1,
+    },
+    companyPeriod: {
+      color: spec.muted,
+      fontSize: clamp(baseSize * 0.88, 7, 9),
+      lineHeight: 1.25,
+      maxWidth: "57%",
+      textAlign: "right",
+      marginLeft: space(5),
     },
     roleItem: {
       flexShrink: 0,
@@ -803,7 +835,9 @@ type HeaderContactItem = {
 
 const Header = ({ data, spec, styles }: RenderProps) => {
   const info = data.personalInfo || {};
-  const experienceLabel = getExperienceLabel(data);
+  const experienceLabel = spec.isPortfolioDownload
+    ? getExperienceLabel(data)
+    : info.experience;
   const links = [
     info.email
       ? {
@@ -858,7 +892,9 @@ const Header = ({ data, spec, styles }: RenderProps) => {
     links.push({
       color: spec.accent,
       icon: BriefcaseIcon,
-      label: `${experienceLabel} experience`,
+      label: /experience$/i.test(experienceLabel.trim())
+        ? experienceLabel
+        : `${experienceLabel} experience`,
     });
   }
 
@@ -946,14 +982,21 @@ const BulletList = ({
   </>
 );
 
+type Company = NonNullable<CVData["experience"]>[number];
+
+const hasRoleContent = (role: NonNullable<Company["roles"]>[number]) =>
+  hasText(role.position) ||
+  hasText(role.period) ||
+  hasList(role.responsibilities);
+
+const hasCompanyContent = (company: Company) =>
+  hasText(company.company) ||
+  hasText(company.companyPeriod) ||
+  company.roles?.some(hasRoleContent);
+
 const Experience = (props: RenderProps & { index: number }) => {
   const { data, spec, styles } = props;
-  const companies = (data.experience || []).filter(
-    (company) =>
-      hasText(company.company) ||
-      hasText(company.companyPeriod) ||
-      Boolean(company.roles?.length),
-  );
+  const companies = (data.experience || []).filter(hasCompanyContent);
   if (!companies.length) return null;
 
   return (
@@ -974,8 +1017,11 @@ const Experience = (props: RenderProps & { index: number }) => {
             >
               {company.company}
             </Text>
+            {!spec.isPortfolioDownload && hasText(company.companyPeriod) && (
+              <Text style={styles.companyPeriod}>{company.companyPeriod}</Text>
+            )}
           </View>
-          {company.roles?.map((role, roleIndex) => (
+          {company.roles?.filter(hasRoleContent).map((role, roleIndex) => (
             <View key={`${role.position}-${roleIndex}`} style={styles.roleItem}>
               <View minPresenceAhead={30} style={styles.roleRow}>
                 <Text
@@ -1198,14 +1244,7 @@ const sectionHasContent = (data: CVData, id: ResumeSectionId) => {
     case "profile":
       return hasText(data.about?.description);
     case "experience":
-      return Boolean(
-        data.experience?.some(
-          (company) =>
-            hasText(company.company) ||
-            hasText(company.companyPeriod) ||
-            Boolean(company.roles?.length),
-        ),
-      );
+      return Boolean(data.experience?.some(hasCompanyContent));
     case "technicalExpertise":
       return hasList(data.technicalExpertise);
     case "skills":

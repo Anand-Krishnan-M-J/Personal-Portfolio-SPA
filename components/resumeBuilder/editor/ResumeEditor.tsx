@@ -8,9 +8,12 @@ import {
   ResumeSectionSetting,
 } from "../types";
 
+import { getResumeTemplate } from "../templates/catalog";
+import { readList } from "./editing";
 import styles from "./ResumeEditor.module.scss";
 
 type ResumeEditorProps = {
+  templateId: string;
   canRedo: boolean;
   canUndo: boolean;
   customization: ResumeCustomization;
@@ -23,6 +26,7 @@ type ResumeEditorProps = {
   onExport: () => void;
   onImportFile: (file: File) => void;
   onJsonChange: (value: string) => void;
+  onStartBlank: () => void;
   onReset: () => void;
   onRedo: () => void;
   onUndo: () => void;
@@ -100,6 +104,7 @@ const personalFields: Array<{
 }> = [
   { autoComplete: "name", key: "name", label: "Full name" },
   { key: "title", label: "Professional title" },
+  { key: "experience", label: "Experience (optional, e.g. 6 years)" },
   { autoComplete: "address-level1", key: "location", label: "Location" },
   { autoComplete: "tel", key: "phone", label: "Phone", type: "tel" },
   { autoComplete: "email", key: "email", label: "Email", type: "email" },
@@ -192,48 +197,112 @@ const TextAreaField = ({
 type EditorSectionProps = {
   children: React.ReactNode;
   id: string;
-  initiallyOpen?: boolean;
-  subtitle?: string;
+  subtitle: string;
   title: string;
 };
 
-const EditorSection = ({
-  children,
-  id,
-  initiallyOpen = false,
-  subtitle,
-  title,
-}: EditorSectionProps) => {
-  const [isOpen, setIsOpen] = useState(initiallyOpen);
-  const contentId = `resume-editor-${id}-content`;
+const EditorSection = ({ children, subtitle, title }: EditorSectionProps) => (
+  <section className={styles.editorSection}>
+    <h3 className={styles.visuallyHidden}>{title}</h3>
+    <p className={styles.sectionHint}>{subtitle}</p>
+    <div className={styles.sectionBody}>{children}</div>
+  </section>
+);
 
-  return (
-    <section className={styles.editorSection}>
-      <h3 className={styles.sectionHeading}>
-        <button
-          aria-controls={isOpen ? contentId : undefined}
-          aria-expanded={isOpen}
-          className={styles.sectionToggle}
-          onClick={() => setIsOpen((open) => !open)}
-          type="button"
-        >
-          <span>
-            <strong>{title}</strong>
-            {subtitle && <small>{subtitle}</small>}
-          </span>
-          <span aria-hidden="true" className={styles.sectionToggleMark}>
-            {isOpen ? "−" : "+"}
-          </span>
-        </button>
-      </h3>
-      {isOpen && (
-        <div className={styles.sectionBody} id={contentId}>
-          {children}
-        </div>
-      )}
-    </section>
+function ContentPanels({
+  children,
+  selected,
+  onSelect,
+}: {
+  children: React.ReactElement<EditorSectionProps>[];
+  selected: string;
+  onSelect: (id: string) => void;
+}) {
+  const index = Math.max(
+    0,
+    children.findIndex((section) => section.props.id === selected),
   );
-};
+  return (
+    <div className={styles.contentPanels}>
+      <div className={styles.sectionPicker}>
+        <label htmlFor="resume-section-switch">
+          Edit section{" "}
+          <span>
+            {index + 1} of {children.length}
+          </span>
+        </label>
+        <select
+          id="resume-section-switch"
+          value={selected}
+          onChange={(event) => onSelect(event.target.value)}
+        >
+          {children.map(({ props }) => (
+            <option value={props.id} key={props.id}>
+              {props.title}
+            </option>
+          ))}
+        </select>
+        <button
+          type="button"
+          aria-label="Previous section"
+          disabled={!index}
+          onClick={() => onSelect(children[index - 1].props.id)}
+        >
+          ←
+        </button>
+        <button
+          type="button"
+          aria-label="Next section"
+          disabled={index === children.length - 1}
+          onClick={() => onSelect(children[index + 1].props.id)}
+        >
+          →
+        </button>
+      </div>
+      {children[index]}
+    </div>
+  );
+}
+
+function EntryPicker({
+  label,
+  items,
+  index,
+  onSelect,
+  onAdd,
+}: {
+  label: string;
+  items: string[];
+  index: number;
+  onSelect: (index: number) => void;
+  onAdd: () => void;
+}) {
+  return (
+    <div className={styles.entryPicker}>
+      {items.length > 0 && (
+        <label className={styles.field}>
+          <span>
+            {label} {index + 1} of {items.length}
+          </span>
+          <select
+            aria-label={`Choose ${label.toLowerCase()}`}
+            value={index}
+            onChange={(event) => onSelect(Number(event.target.value))}
+          >
+            {items.map((item, i) => (
+              <option key={i} value={i}>
+                {item || `New ${label.toLowerCase()} ${i + 1}`}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <button className={styles.addButton} type="button" onClick={onAdd}>
+        + Add {label.toLowerCase()}
+      </button>
+    </div>
+  );
+}
 
 type OrderButtonsProps = {
   index: number;
@@ -266,6 +335,7 @@ const OrderButtons = ({ index, label, length, onMove }: OrderButtonsProps) => (
 );
 
 type StringListEditorProps = {
+  compact?: boolean;
   id: string;
   items: string[];
   label: string;
@@ -279,60 +349,113 @@ const StringListEditor = ({
   label,
   onChange,
   placeholder,
-}: StringListEditorProps) => (
-  <div className={styles.listEditor}>
-    <div className={styles.listHeading}>
-      <h4>{label}</h4>
-      <span>{items.length}</span>
-    </div>
-    {items.length === 0 && (
-      <p className={styles.emptyState}>No items yet. Add one when ready.</p>
-    )}
-    {items.map((item, index) => (
-      <div className={styles.listRow} key={`${id}-${index}`}>
-        <label className={styles.visuallyHidden} htmlFor={`${id}-${index}`}>
-          {label} item {index + 1}
-        </label>
-        <input
-          id={`${id}-${index}`}
-          onChange={(event) => {
-            const next = items.slice();
-            next[index] = event.target.value;
-            onChange(next);
-          }}
-          placeholder={placeholder}
-          value={item}
-        />
-        <OrderButtons
-          index={index}
-          label={`${label} item ${index + 1}`}
-          length={items.length}
-          onMove={(direction) => onChange(moveItem(items, index, direction))}
-        />
-        <button
-          aria-label={`Remove ${label} item ${index + 1}`}
-          className={styles.removeButton}
-          onClick={() =>
-            onChange(items.filter((_, itemIndex) => itemIndex !== index))
-          }
-          title="Remove"
-          type="button"
-        >
-          ×
+  compact = false,
+}: StringListEditorProps) => {
+  const [bulk, setBulk] = useState(compact);
+  const focusItem = (index: number | "add") =>
+    window.requestAnimationFrame(() =>
+      document.getElementById(`${id}-${index}`)?.focus(),
+    );
+  return (
+    <div className={styles.listEditor}>
+      <div className={styles.listHeading}>
+        <h4>
+          {label} <span>({items.filter((item) => item.trim()).length})</span>
+        </h4>
+        <button type="button" onClick={() => setBulk(!bulk)}>
+          {bulk ? "Edit individually" : "Edit as list"}
         </button>
       </div>
-    ))}
-    <button
-      className={styles.addButton}
-      onClick={() => onChange([...items, ""])}
-      type="button"
-    >
-      <span aria-hidden="true">＋</span> Add {label.toLowerCase()} item
-    </button>
-  </div>
-);
+      {bulk ? (
+        <label className={styles.field}>
+          <span>
+            One {compact ? "skill" : "bullet"} per line. Paste a whole list
+            here.
+          </span>
+          <textarea
+            id={id + "-list"}
+            aria-label={label + " list"}
+            value={items.join("\n")}
+            rows={Math.min(13, Math.max(5, items.length + 1))}
+            onChange={(event) => onChange(readList(event.target.value))}
+          />
+        </label>
+      ) : (
+        <>
+          {items.map((item, index) => {
+            const itemId = `${id}-${index}`;
+            const input = {
+              id: itemId,
+              value: item,
+              placeholder,
+              onChange: (
+                event: React.ChangeEvent<
+                  HTMLInputElement | HTMLTextAreaElement
+                >,
+              ) => {
+                const next = items.slice();
+                next[index] = event.target.value;
+                onChange(next);
+              },
+            };
+            const name = `${label} item ${index + 1}`;
+            return (
+              <div className={styles.listRow} key={itemId}>
+                <label htmlFor={itemId}>
+                  {label} {index + 1}
+                </label>
+                <OrderButtons
+                  index={index}
+                  label={name}
+                  length={items.length}
+                  onMove={(direction) => {
+                    onChange(moveItem(items, index, direction));
+                    focusItem(index + direction);
+                  }}
+                />
+                <button
+                  type="button"
+                  className={styles.removeButton}
+                  aria-label={`Remove ${name}`}
+                  title="Remove"
+                  onClick={() => {
+                    onChange(items.filter((_, i) => i !== index));
+                    focusItem(
+                      items.length === 1
+                        ? "add"
+                        : Math.min(index, items.length - 2),
+                    );
+                  }}
+                >
+                  ×
+                </button>
+                {compact ? (
+                  <input {...input} />
+                ) : (
+                  <textarea {...input} rows={3} />
+                )}
+              </div>
+            );
+          })}
+          <button
+            className={styles.addButton}
+            id={id + "-add"}
+            type="button"
+            onClick={() => {
+              onChange([...items, ""]);
+              focusItem(items.length);
+            }}
+          >
+            + Add {compact ? "skill" : label.toLowerCase()}
+          </button>
+        </>
+      )}
+    </div>
+  );
+};
 
 const ResumeEditor = ({
+  templateId,
   canRedo,
   canUndo,
   customization,
@@ -345,11 +468,18 @@ const ResumeEditor = ({
   onExport,
   onImportFile,
   onJsonChange,
+  onStartBlank,
   onRedo,
   onReset,
   onUndo,
 }: ResumeEditorProps) => {
   const [filesOpen, setFilesOpen] = useState(false);
+  const template = getResumeTemplate(templateId);
+  const [section, setSection] = useState("personal");
+  const [employer, setEmployer] = useState(0);
+  const [job, setJob] = useState(0);
+  const [projectChoice, setProjectChoice] = useState(0);
+  const [skillChoice, setSkillChoice] = useState(0);
   const [activeTab, setActiveTab] = useState<TabId>("content");
   const [accentDraft, setAccentDraft] = useState(
     customization.appearance.accent,
@@ -361,6 +491,23 @@ const ResumeEditor = ({
   const openSource = data.openSource || {};
   const education = data.education || {};
   const projects = data.projects || [];
+  const selectedCompany = Math.max(
+    0,
+    Math.min(employer, experience.length - 1),
+  );
+  const selectedProject = Math.max(
+    0,
+    Math.min(projectChoice, projects.length - 1),
+  );
+  const changeCompany = (index: number) => {
+    setEmployer(index);
+    setJob(0);
+  };
+  const focusEntry = (id: string) =>
+    window.requestAnimationFrame(() => document.getElementById(id)?.focus());
+  const profileIndex = customization.sections.findIndex(
+    (item) => item.id === "profile",
+  );
 
   useEffect(() => {
     setAccentDraft(customization.appearance.accent);
@@ -492,6 +639,23 @@ const ResumeEditor = ({
     }
   };
 
+  const startBlank = () => {
+    if (
+      !window.confirm(
+        "Replace your current draft with a blank resume in this template? Export first to keep a copy.",
+      )
+    )
+      return;
+    onStartBlank();
+    setFilesOpen(false);
+    setSection("personal");
+    changeCompany(0);
+    setProjectChoice(0);
+    setSkillChoice(0);
+    selectTab("content");
+    focusEntry("resume-personal-name");
+  };
+
   const formatJson = () => {
     if (jsonError) return;
     try {
@@ -513,6 +677,7 @@ const ResumeEditor = ({
           <button
             className={styles.utilityButton}
             disabled={!canUndo}
+            aria-label="Undo"
             onClick={onUndo}
             title="Undo the last editor change"
             type="button"
@@ -523,6 +688,7 @@ const ResumeEditor = ({
           <button
             className={styles.utilityButton}
             disabled={!canRedo}
+            aria-label="Redo"
             onClick={onRedo}
             title="Redo the last undone change"
             type="button"
@@ -577,6 +743,13 @@ const ResumeEditor = ({
           </button>
         </div>
         <button
+          className={styles.utilityButton}
+          onClick={startBlank}
+          type="button"
+        >
+          Start blank
+        </button>
+        <button
           className={`${styles.utilityButton} ${styles.dangerButton}`}
           onClick={confirmReset}
           type="button"
@@ -612,10 +785,9 @@ const ResumeEditor = ({
         tabIndex={0}
       >
         {activeTab === "content" && (
-          <div className={styles.panelStack}>
+          <ContentPanels selected={section} onSelect={setSection}>
             <EditorSection
               id="personal"
-              initiallyOpen
               subtitle="Name, title and contact information"
               title="Personal details"
             >
@@ -642,8 +814,10 @@ const ResumeEditor = ({
               <TextField
                 id="resume-about-title"
                 label="Section title"
-                onChange={(value) => updateAbout("title", value)}
-                value={about.title || ""}
+                onChange={(value) =>
+                  updateSection(profileIndex, { label: value })
+                }
+                value={customization.sections[profileIndex]?.label || ""}
               />
               <TextAreaField
                 id="resume-about-description"
@@ -657,15 +831,29 @@ const ResumeEditor = ({
             <EditorSection
               id="experience"
               subtitle={`${experience.length} ${experience.length === 1 ? "company" : "companies"}`}
-              title="Professional experience"
+              title="Experience"
             >
-              {experience.length === 0 && (
-                <p className={styles.emptyState}>
-                  Add your first company to begin.
-                </p>
-              )}
+              <EntryPicker
+                label="Company"
+                items={experience.map((e) => e.company || "")}
+                index={selectedCompany}
+                onSelect={changeCompany}
+                onAdd={() => {
+                  changeCompany(experience.length);
+                  updateExperience([
+                    ...experience,
+                    { ...emptyCompany(), roles: [emptyRole()] },
+                  ]);
+                  focusEntry(`resume-company-${experience.length}-name`);
+                }}
+              />
               {experience.map((company, companyIndex) => {
+                if (companyIndex !== selectedCompany) return null;
                 const roles = company.roles || [];
+                const selectedRole = Math.max(
+                  0,
+                  Math.min(job, roles.length - 1),
+                );
                 const companyLabel =
                   company.company || `Company ${companyIndex + 1}`;
                 return (
@@ -685,11 +873,12 @@ const ResumeEditor = ({
                           index={companyIndex}
                           label={companyLabel}
                           length={experience.length}
-                          onMove={(direction) =>
+                          onMove={(direction) => {
+                            setEmployer(companyIndex + direction);
                             updateExperience(
                               moveItem(experience, companyIndex, direction),
-                            )
-                          }
+                            );
+                          }}
                         />
                         <button
                           aria-label={`Remove ${companyLabel}`}
@@ -720,7 +909,8 @@ const ResumeEditor = ({
                         }
                         value={company.company || ""}
                       />
-                      <TextField
+                      <TextAreaField
+                        rows={2}
                         id={`resume-company-${companyIndex}-period`}
                         label="Company period"
                         onChange={(value) =>
@@ -734,11 +924,24 @@ const ResumeEditor = ({
                       />
                     </div>
 
-                    <div className={styles.subsectionHeading}>
-                      <h5>Roles</h5>
-                      <span>{roles.length}</span>
-                    </div>
+                    <EntryPicker
+                      label="Role"
+                      items={roles.map((r) => r.position || "")}
+                      index={selectedRole}
+                      onSelect={setJob}
+                      onAdd={() => {
+                        setJob(roles.length);
+                        updateCompany(companyIndex, {
+                          ...company,
+                          roles: [...roles, emptyRole()],
+                        });
+                        focusEntry(
+                          `resume-company-${companyIndex}-role-${roles.length}-position`,
+                        );
+                      }}
+                    />
                     {roles.map((role, roleIndex) => {
+                      if (roleIndex !== selectedRole) return null;
                       const roleLabel =
                         role.position || `Role ${roleIndex + 1}`;
                       return (
@@ -752,12 +955,13 @@ const ResumeEditor = ({
                               index={roleIndex}
                               label={roleLabel}
                               length={roles.length}
-                              onMove={(direction) =>
+                              onMove={(direction) => {
+                                setJob(roleIndex + direction);
                                 updateCompany(companyIndex, {
                                   ...company,
                                   roles: moveItem(roles, roleIndex, direction),
-                                })
-                              }
+                                });
+                              }}
                             />
                             <button
                               aria-label={`Remove role ${roleLabel}`}
@@ -815,40 +1019,36 @@ const ResumeEditor = ({
                         </fieldset>
                       );
                     })}
-                    <button
-                      className={styles.addButton}
-                      onClick={() =>
-                        updateCompany(companyIndex, {
-                          ...company,
-                          roles: [...roles, emptyRole()],
-                        })
-                      }
-                      type="button"
-                    >
-                      <span aria-hidden="true">＋</span> Add role
-                    </button>
                   </article>
                 );
               })}
-              <button
-                className={`${styles.addButton} ${styles.primaryAddButton}`}
-                onClick={() =>
-                  updateExperience([...experience, emptyCompany()])
-                }
-                type="button"
-              >
-                <span aria-hidden="true">＋</span> Add company
-              </button>
             </EditorSection>
 
             <EditorSection
               id="capabilities"
-              subtitle="Every item can be reordered"
-              title="Skills and capabilities"
+              subtitle="Choose a group to edit, paste or reorder skills."
+              title="Skills and tools"
             >
               <div className={styles.panelStack}>
-                {skillLists.map((list) => (
+                <label className={styles.field}>
+                  <span>Skill group</span>
+                  <select
+                    value={skillChoice}
+                    onChange={(e) => setSkillChoice(Number(e.target.value))}
+                  >
+                    {skillLists.map((list, index) => (
+                      <option key={list.key} value={index}>
+                        {list.label} (
+                        {data[list.key]?.filter((item) => item.trim()).length ||
+                          0}
+                        )
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {skillLists.slice(skillChoice, skillChoice + 1).map((list) => (
                   <StringListEditor
+                    compact
                     id={`resume-${list.key}`}
                     items={data[list.key] || []}
                     key={list.key}
@@ -918,12 +1118,21 @@ const ResumeEditor = ({
             <EditorSection
               id="projects"
               subtitle={`${projects.length} ${projects.length === 1 ? "project" : "projects"}`}
-              title="Personal projects"
+              title="Projects"
             >
-              {projects.length === 0 && (
-                <p className={styles.emptyState}>No projects yet.</p>
-              )}
+              <EntryPicker
+                label="Project"
+                items={projects.map((p) => p.name || "")}
+                index={selectedProject}
+                onSelect={setProjectChoice}
+                onAdd={() => {
+                  setProjectChoice(projects.length);
+                  updateProjects([...projects, emptyProject()]);
+                  focusEntry(`resume-project-${projects.length}-name`);
+                }}
+              />
               {projects.map((project, projectIndex) => {
+                if (projectIndex !== selectedProject) return null;
                 const projectLabel =
                   project.name || `Project ${projectIndex + 1}`;
                 return (
@@ -938,11 +1147,12 @@ const ResumeEditor = ({
                           index={projectIndex}
                           label={projectLabel}
                           length={projects.length}
-                          onMove={(direction) =>
+                          onMove={(direction) => {
+                            setProjectChoice(projectIndex + direction);
                             updateProjects(
                               moveItem(projects, projectIndex, direction),
-                            )
-                          }
+                            );
+                          }}
                         />
                         <button
                           aria-label={`Remove ${projectLabel}`}
@@ -991,15 +1201,8 @@ const ResumeEditor = ({
                   </article>
                 );
               })}
-              <button
-                className={`${styles.addButton} ${styles.primaryAddButton}`}
-                onClick={() => updateProjects([...projects, emptyProject()])}
-                type="button"
-              >
-                <span aria-hidden="true">＋</span> Add project
-              </button>
             </EditorSection>
-          </div>
+          </ContentPanels>
         )}
 
         {activeTab === "sections" && (
@@ -1007,8 +1210,9 @@ const ResumeEditor = ({
             <div className={styles.panelIntro}>
               <h3>Section order</h3>
               <p>
-                Show, hide or move sections. Placement applies to two-column
-                templates.
+                {template.layout === "single"
+                  ? "Show, hide or reorder sections. This template uses one column."
+                  : "Choose each section’s visibility, order and column. Long résumés flow into a single column."}
               </p>
             </div>
             <ol className={styles.sectionList}>
@@ -1047,25 +1251,29 @@ const ResumeEditor = ({
                       value={section.label}
                     />
                   </label>
-                  <label
-                    className={styles.field}
-                    htmlFor={`section-placement-${section.id}`}
-                  >
-                    <span>Placement</span>
-                    <select
-                      id={`section-placement-${section.id}`}
-                      onChange={(event) =>
-                        updateSection(sectionIndex, {
-                          placement:
-                            event.target.value === "main" ? "main" : "sidebar",
-                        })
-                      }
-                      value={section.placement}
+                  {template.layout !== "single" && (
+                    <label
+                      className={styles.field}
+                      htmlFor={`section-placement-${section.id}`}
                     >
-                      <option value="main">Main column</option>
-                      <option value="sidebar">Sidebar</option>
-                    </select>
-                  </label>
+                      <span>Placement</span>
+                      <select
+                        id={`section-placement-${section.id}`}
+                        onChange={(event) =>
+                          updateSection(sectionIndex, {
+                            placement:
+                              event.target.value === "main"
+                                ? "main"
+                                : "sidebar",
+                          })
+                        }
+                        value={section.placement}
+                      >
+                        <option value="main">Main column</option>
+                        <option value="sidebar">Sidebar</option>
+                      </select>
+                    </label>
+                  )}
                   <OrderButtons
                     index={sectionIndex}
                     label={section.label}
@@ -1138,7 +1346,11 @@ const ResumeEditor = ({
                       updateAppearance("accent", event.target.value)
                     }
                     type="color"
-                    value={customization.appearance.accent}
+                    value={
+                      customization.appearance.useTemplateAccent
+                        ? template.accent
+                        : customization.appearance.accent
+                    }
                   />
                 </label>
                 <label className={styles.field} htmlFor="resume-accent-hex">
@@ -1160,7 +1372,11 @@ const ResumeEditor = ({
                       }
                     }}
                     spellCheck={false}
-                    value={accentDraft}
+                    value={
+                      customization.appearance.useTemplateAccent
+                        ? template.accent
+                        : accentDraft
+                    }
                   />
                 </label>
               </div>

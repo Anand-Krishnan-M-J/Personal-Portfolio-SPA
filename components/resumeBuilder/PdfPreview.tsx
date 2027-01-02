@@ -8,7 +8,8 @@ type Props = { file: Blob; title: string };
 // display a blank box or only the first page of an otherwise valid file.
 export default function PdfPreview({ file, title }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [pdf, setPdf] = useState<PDFDocumentProxy>();
+  const [loaded, setLoaded] = useState<{ file: Blob; pdf: PDFDocumentProxy }>();
+  const pdf = loaded?.file === file ? loaded.pdf : undefined;
   const [page, setPage] = useState(1);
   const [paintedPage, setPaintedPage] = useState(0);
   const [zoom, setZoom] = useState(false);
@@ -35,7 +36,11 @@ export default function PdfPreview({ file, title }: Props) {
         useWasm: false,
       });
       const doc = await task.promise;
-      if (!cancelled) setPdf(doc);
+      if (!cancelled) {
+        setFailed(false);
+        setPage((current) => Math.min(current, doc.numPages));
+        setLoaded({ file, pdf: doc });
+      }
     }
     void load().catch(() => {
       if (!cancelled) setFailed(true);
@@ -55,12 +60,20 @@ export default function PdfPreview({ file, title }: Props) {
       const target = canvas.current;
       if (!target || cancelled) return;
       const viewport = sheet.getViewport({ scale: 2.5 });
-      target.width = Math.ceil(viewport.width);
-      target.height = Math.ceil(viewport.height);
-      const render = sheet.render({ canvas: target, viewport });
+      // Paint offscreen so the previous sheet stays readable during updates.
+      const next = document.createElement("canvas");
+      next.width = Math.ceil(viewport.width);
+      next.height = Math.ceil(viewport.height);
+      const render = sheet.render({ canvas: next, viewport });
       cancelRender = () => render.cancel();
       await render.promise;
-      if (!cancelled) setPaintedPage(page);
+      if (cancelled) return;
+      target.width = next.width;
+      target.height = next.height;
+      const context = target.getContext("2d");
+      if (!context) throw new Error("Preview canvas unavailable");
+      context.drawImage(next, 0, 0);
+      setPaintedPage(page);
     }
     void draw(pdf).catch(() => {
       if (!cancelled) setFailed(true);

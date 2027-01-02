@@ -4,7 +4,7 @@ import { StyledResumeDocument, TemplateSpec } from "./TemplateDocuments";
 
 const originalAdaptive: TemplateSpec = {
   adaptivePageFill: true,
-  accent: "#3498db",
+  accent: "#156aab",
   background: "#ffffff",
   baseFontSize: 8.45,
   card: "#ffffff",
@@ -27,6 +27,7 @@ const originalAdaptive: TemplateSpec = {
 
 const portfolioDownload: TemplateSpec = {
   ...originalAdaptive,
+  isPortfolioDownload: true,
   accent: "#13699d",
   muted: "#485d70",
   baseFontSize: 8.4,
@@ -36,9 +37,9 @@ const portfolioDownload: TemplateSpec = {
 
 const classicAiry: TemplateSpec = {
   adaptivePageFill: true,
-  accent: "#3498db",
+  accent: "#156aab",
   background: "#ffffff",
-  baseFontSize: 8.1,
+  baseFontSize: 8.55,
   card: "#ffffff",
   displayFont: "Helvetica",
   fillStrength: 0.75,
@@ -52,15 +53,15 @@ const classicAiry: TemplateSpec = {
   sectionCards: true,
   sidebar: "#f8fafc",
   sidebarPanel: false,
-  spacingBias: 0.98,
+  spacingBias: 1.1,
   timeline: true,
 };
 
 const classicCompact: TemplateSpec = {
   adaptivePageFill: true,
-  accent: "#3498db",
+  accent: "#156aab",
   background: "#ffffff",
-  baseFontSize: 7.45,
+  baseFontSize: 8.55,
   card: "#ffffff",
   condense: true,
   dense: true,
@@ -76,7 +77,7 @@ const classicCompact: TemplateSpec = {
   sidebar: "#f8fafc",
   sidebarPanel: false,
   fillStrength: 1.15,
-  spacingBias: 1,
+  spacingBias: 1.17,
   timeline: true,
 };
 
@@ -84,7 +85,7 @@ const classicNavy: TemplateSpec = {
   adaptivePageFill: true,
   accent: "#173f6d",
   background: "#f8fafc",
-  baseFontSize: 7.95,
+  baseFontSize: 8.45,
   card: "#ffffff",
   displayFont: "Helvetica",
   headerCard: true,
@@ -94,6 +95,7 @@ const classicNavy: TemplateSpec = {
   line: "#cbd7e3",
   muted: "#607287",
   pagePadding: 25,
+  spacingBias: 1.1,
   sectionCards: true,
   sidebar: "#edf3f8",
   sidebarPanel: false,
@@ -104,7 +106,7 @@ const classicMono: TemplateSpec = {
   adaptivePageFill: true,
   accent: "#30363d",
   background: "#ffffff",
-  baseFontSize: 7.95,
+  baseFontSize: 8.45,
   card: "#ffffff",
   displayFont: "Helvetica",
   headerCard: true,
@@ -114,6 +116,7 @@ const classicMono: TemplateSpec = {
   line: "#cfd3d7",
   muted: "#60666c",
   pagePadding: 25,
+  spacingBias: 1.1,
   sectionCards: true,
   sidebar: "#f5f5f5",
   sidebarPanel: false,
@@ -122,9 +125,9 @@ const classicMono: TemplateSpec = {
 
 const classicReverse: TemplateSpec = {
   adaptivePageFill: true,
-  accent: "#3498db",
+  accent: "#156aab",
   background: "#ffffff",
-  baseFontSize: 7.95,
+  baseFontSize: 8.45,
   card: "#ffffff",
   displayFont: "Helvetica",
   headerCard: true,
@@ -134,6 +137,7 @@ const classicReverse: TemplateSpec = {
   line: "#dce4ea",
   muted: "#687785",
   pagePadding: 25,
+  spacingBias: 1.1,
   sectionCards: true,
   sidebar: "#f8fafc",
   sidebarPanel: false,
