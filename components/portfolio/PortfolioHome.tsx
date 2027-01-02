@@ -2,6 +2,14 @@ import Image from "next/image";
 
 import { manrope, instrument } from "./typography";
 import Portrait from "./Portrait";
+import {
+  IntroArt,
+  ImpactArt,
+  ChessArt,
+  AboutArt,
+  SkillsArt,
+  ContactArt,
+} from "./SectionArt";
 import SectionTitle from "./SectionTitle";
 
 import {
@@ -24,6 +32,7 @@ const { personalInfo } = resumeData;
 function Intro() {
   return (
     <section id="top" aria-labelledby="intro-title" className={styles.hero}>
+      <IntroArt />
       <div className={styles.intro}>
         <p className={styles.kicker}>{identity.jobTitle}</p>
         <h1 id="intro-title">
@@ -56,6 +65,7 @@ function Impact() {
       className={styles.metrics}
       aria-label={homepageCopy.impactAriaLabel}
     >
+      <ImpactArt />
       <dl>
         {impactMetrics.map(({ id, value, label }) => (
           <div key={id}>
@@ -79,6 +89,7 @@ function SelectedWork() {
   )?.details;
   return (
     <section className={styles.section} id="work" aria-labelledby="work-title">
+      <ChessArt />
       <SectionTitle id="work-title" text={work.heading} />
       <article
         className={styles.project}
@@ -143,6 +154,7 @@ function AboutAndSkills() {
   return (
     <div className={styles.aboutGrid}>
       <section id="about" aria-labelledby="about-title">
+        <AboutArt />
         <SectionTitle id="about-title" text={about.heading} />
         <p>{about.body}</p>
         <div aria-hidden="true" className={styles.signature}>
@@ -150,6 +162,7 @@ function AboutAndSkills() {
         </div>
       </section>
       <section id="skills" aria-labelledby="skills-title">
+        <SkillsArt />
         <SectionTitle id="skills-title" text={skills.heading} />
         {skillGroups.map((group) => (
           <details
@@ -248,7 +261,10 @@ export default function PortfolioHome() {
         <Experience />
         <SelectedWork />
         <AboutAndSkills />
-        <Contact />
+        <div className={styles.contactFrame}>
+          <ContactArt />
+          <Contact />
+        </div>
       </main>
       <footer className={styles.footer}>
         <div className={styles.container}>

@@ -12,6 +12,7 @@ import {
   resumeData,
 } from "./content";
 import SectionTitle from "./SectionTitle";
+import { EmployerArt, OpenSourceArt } from "./SectionArt";
 import PortfolioIcon from "./PortfolioIcon";
 import styles from "./PortfolioHome.module.scss";
 
@@ -45,6 +46,7 @@ function Employer({
 
   return (
     <article className={styles.employer} aria-labelledby={headingId}>
+      <EmployerArt domain={domain.kind} />
       <div className={styles.employerArt}>
         <Image
           {...domain.backgroundImage}
@@ -165,6 +167,7 @@ export default function Experience() {
         ))}
       </div>
       <aside className={styles.openSource} aria-labelledby="open-source-title">
+        <OpenSourceArt />
         <div className={styles.openSourceLead}>
           <PortfolioIcon name="branch" />
           <div>

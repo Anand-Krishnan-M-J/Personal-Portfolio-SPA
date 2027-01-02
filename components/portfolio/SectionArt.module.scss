@@ -1,0 +1,308 @@
+// The artwork sits behind the cards. Anchor each drawing halfway between
+// the content column and the viewport edge, even as details expand.
+.drawing {
+  --margin: max(var(--gutter), (100vw - var(--content-width)) / 2);
+  --outset: clamp(2.25rem, var(--margin) / 2, 19rem);
+  --size: clamp(10rem, var(--margin) * 1.22, 20rem);
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  width: var(--size);
+  height: auto;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+  color: var(--accent);
+  opacity: 0.28;
+  stroke-width: 1.45;
+  mask-image: radial-gradient(
+    ellipse closest-side,
+    black 38%,
+    transparent 100%
+  );
+}
+
+.left {
+  left: calc(-1 * var(--outset));
+  translate: -50% -50%;
+}
+.right {
+  right: calc(-1 * var(--outset));
+  translate: 50% -50%;
+}
+
+.traces,
+.layers {
+  --size: clamp(14rem, var(--margin) * 2, 31rem);
+  opacity: 0.3;
+  mask-image: radial-gradient(ellipse closest-side, black 23%, transparent);
+}
+.traces {
+  top: 46%;
+  mask-image:
+    radial-gradient(ellipse closest-side, black 18%, transparent),
+    linear-gradient(to right, black 55%, transparent calc(50% + var(--outset)));
+  mask-composite: intersect;
+}
+.layers {
+  --size: clamp(12rem, var(--margin) * 1.6, 27rem);
+  top: 54%;
+}
+.pulse {
+  stroke-width: 3;
+  stroke-dasharray: 48 720;
+  stroke-dashoffset: -110;
+}
+.graph {
+  --size: clamp(18rem, var(--margin) + 12rem, 34rem);
+  opacity: 0.25;
+}
+.dining {
+  top: 27%;
+}
+.booking {
+  top: 58%;
+}
+.shopping {
+  top: 46%;
+}
+.globe {
+  top: 53%;
+}
+.branch {
+  --size: clamp(16rem, var(--margin) + 9rem, 26rem);
+}
+
+.queenside,
+.kingside,
+.personal {
+  --size: clamp(15rem, var(--margin) * 2.35, 38rem);
+  opacity: 0.26;
+  mask-image: radial-gradient(ellipse closest-side, black 24%, transparent);
+}
+.queenside {
+  top: 53%;
+}
+.kingside {
+  top: 5rem;
+}
+.personal {
+  --size: clamp(13rem, var(--margin) * 1.85, 27rem);
+  top: min(62%, 21rem);
+  opacity: 0.2;
+}
+.atom {
+  top: min(40%, 15rem);
+  opacity: 0.25;
+}
+.letter {
+  top: 30%;
+}
+.plane {
+  top: 64%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pulse {
+    animation: signal 10s linear infinite;
+  }
+  .move {
+    animation: highlight 5s ease-in-out infinite alternate;
+  }
+  .layers,
+  .plane {
+    animation: float 8s ease-in-out infinite alternate;
+  }
+  .atom {
+    animation: turn 80s linear infinite;
+  }
+  @supports (animation-timeline: view()) {
+    .queenside,
+    .kingside,
+    .personal,
+    .globe,
+    .booking,
+    .dining,
+    .shopping,
+    .letter {
+      animation: drift linear both;
+      animation-timeline: view();
+    }
+  }
+}
+@keyframes signal {
+  to {
+    stroke-dashoffset: -878;
+  }
+}
+@keyframes highlight {
+  from {
+    opacity: 0.12;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes float {
+  from {
+    transform: translateY(-7px);
+  }
+  to {
+    transform: translateY(7px);
+  }
+}
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes drift {
+  from {
+    transform: translateY(1.4rem);
+  }
+  to {
+    transform: translateY(-1.4rem);
+  }
+}
+
+// Move the larger motifs into the breathing room above cards on smaller screens.
+@media (max-width: 1320px) {
+  .drawing {
+    --size: 12rem;
+    --outset: 1.6rem;
+  }
+  .traces,
+  .layers {
+    --size: clamp(10rem, 16vw, 13rem);
+    opacity: 0.26;
+  }
+  .traces {
+    top: clamp(1.6rem, 7vw - 2rem, 3.75rem);
+    left: 0.5rem;
+    mask-image:
+      radial-gradient(ellipse closest-side, black 15%, transparent),
+      linear-gradient(black 55%, transparent 73%);
+  }
+  .layers {
+    top: 87%;
+    right: 0;
+  }
+  .graph,
+  .branch {
+    --size: 16rem;
+  }
+  .dining {
+    top: 1rem;
+  }
+  .booking {
+    top: 65%;
+  }
+  .globe {
+    top: 70%;
+  }
+  .shopping {
+    top: 50%;
+  }
+  .queenside,
+  .kingside {
+    --size: 22rem;
+  }
+  .queenside {
+    top: calc(100% - 1rem);
+  }
+  .kingside {
+    top: 2.5rem;
+    right: 6%;
+  }
+  .personal {
+    --size: 14rem;
+    top: min(85%, 27rem);
+    left: 1.75rem;
+  }
+  .atom {
+    --size: clamp(8rem, 12vw, 10rem);
+    top: 2.25rem;
+    right: 2.5%;
+  }
+  .letter {
+    top: 2%;
+  }
+  .plane {
+    top: 96%;
+  }
+}
+@media (max-width: 760px) {
+  .drawing {
+    --outset: 0.5rem;
+    --size: 10rem;
+  }
+  .traces,
+  .layers {
+    --size: clamp(10rem, 47vw, 14rem);
+    opacity: 0.28;
+  }
+  .traces {
+    top: calc(100% - min(41vw, 11.5rem) - 3.25rem);
+    left: 4%;
+    mask-image: radial-gradient(ellipse closest-side, black 20%, transparent);
+  }
+  .layers {
+    top: 3.6rem;
+    right: 5%;
+  }
+  .graph,
+  .booking,
+  .shopping,
+  .globe,
+  .branch {
+    display: none;
+  }
+  .dining {
+    --size: clamp(7rem, 36vw, 10rem);
+    top: -3.75rem;
+    left: auto;
+    right: 7%;
+    translate: 50% -50%;
+  }
+  .queenside {
+    --size: 16rem;
+    top: 100%;
+  }
+  .kingside {
+    --size: clamp(12rem, 58vw, 16rem);
+    top: 1.65rem;
+    right: 8%;
+  }
+  .personal {
+    --size: 11rem;
+    left: auto;
+    right: 13%;
+    top: calc(100% - 1.5rem);
+    translate: 50% -50%;
+  }
+  .atom {
+    --size: 8rem;
+    top: 2.25rem;
+    right: 6%;
+  }
+  .letter {
+    top: -5%;
+    left: 6%;
+  }
+  .plane {
+    top: 105%;
+    right: 8%;
+  }
+}
+@media (max-width: 359px) {
+  .layers {
+    --size: 8rem;
+    right: 1%;
+    opacity: 0.2;
+  }
+}
+@media print, (forced-colors: active) {
+  .drawing {
+    display: none;
+  }
+}

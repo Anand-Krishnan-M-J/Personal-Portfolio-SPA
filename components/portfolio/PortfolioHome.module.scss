@@ -16,9 +16,11 @@
   --radius: 1.5rem;
   --gap: clamp(6rem, 8vw, 7.5rem);
   --gutter: clamp(1.25rem, 5vw, 4rem);
+  --content-width: 72rem;
   --pad: clamp(1.75rem, 3vw, 2.5rem);
   --bar: 4.625rem;
   display: flow-root;
+  isolation: isolate;
   color: var(--ink);
   background:
     radial-gradient(
@@ -138,7 +140,7 @@
   }
 }
 .container {
-  width: min(72rem, 100% - 2 * var(--gutter));
+  width: min(var(--content-width), 100% - 2 * var(--gutter));
   margin-inline: auto;
 }
 .srOnly,
@@ -472,6 +474,13 @@
 
 .section {
   margin-top: var(--gap);
+}
+.section,
+.employer,
+.openSource,
+.aboutGrid > section,
+.contactFrame {
+  position: relative;
 }
 .sectionTitle {
   font-size: clamp(2.75rem, 4.65vw, 3.75rem);
