@@ -59,26 +59,19 @@ export interface HeaderCopy {
 }
 
 export interface HeroCopy {
-  experienceBadgeSuffix: string;
-  headlineEmphasis: string;
-  headlineLead: string;
   intro: string;
-  portraitIndex: string;
   primaryActionLabel: string;
   profileLocationLabel: string;
-  profileStatement: string;
   resumeAriaLabel: string;
   resumeDefaultLabel: string;
   resumeFailedLabel: string;
   resumePreparingCompactLabel: string;
   resumePreparingLabel: string;
-  scrollCueLabel: string;
 }
 
 export interface ExperienceCopy {
-  caseLabel: string;
+  detailsLabel: string;
   heading: string;
-  label: string;
   openSourceAffiliation: {
     cohort: string;
     logo: "y-combinator";
@@ -86,65 +79,35 @@ export interface ExperienceCopy {
     sourceSubtitle: string;
   };
   openSourceLabel: string;
-  tenureLabel: string;
-  tenurePrefix: string;
   tenureSuffix: string;
-  timelineNowLabel: string;
 }
 
 export interface WorkCopy {
+  detailsLabel: string;
   heading: string;
-  intro: string;
-  label: string;
   projectLinkLabel: string;
-  projectNumber: string;
   technologiesAriaLabel: string;
   visitLabel: string;
-  wordmark: string;
 }
 
 export interface AboutCopy {
   body: string;
   heading: string;
-  label: string;
 }
 
 export interface SkillsCopy {
-  capabilitiesLabel: string;
   heading: string;
-  intro: string;
+  initiallyOpenSkillGroups: string[];
 }
 
 export interface ContactCopy {
-  atmosphereWord: string;
-  availabilityAriaLabel: string;
-  availabilityStatement: string;
-  availabilityStatus: string;
-  codeLabel: string;
-  emailActionLabel: string;
-  emailLabel: string;
   heading: string;
   intro: string;
-  label: string;
-  locationStatement: string;
-  networkLabel: string;
 }
 
 export interface FooterCopy {
   backToTopLabel: string;
   credit: string;
-}
-
-export interface MobileHomeCopy {
-  aboutBody: string;
-  contactIntro: string;
-  experienceHeading: string;
-  experienceIntroSuffix: string;
-  heroIntro: string;
-  initiallyOpenSkillGroups: string[];
-  projectDescription: string;
-  skillsIntro: string;
-  workIntro: string;
 }
 
 export interface HomeCopy {
@@ -155,7 +118,6 @@ export interface HomeCopy {
   header: HeaderCopy;
   hero: HeroCopy;
   impactAriaLabel: string;
-  mobile: MobileHomeCopy;
   skills: SkillsCopy;
   work: WorkCopy;
 }

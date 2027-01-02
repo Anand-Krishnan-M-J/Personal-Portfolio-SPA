@@ -2,6 +2,8 @@ import { existsSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
 
+import { checkHomepage } from "./check-homepage.mjs";
+
 const host = "127.0.0.1";
 const port = process.env.PORTFOLIO_SMOKE_PORT ?? "4127";
 const origin = `http://${host}:${port}`;
@@ -38,7 +40,6 @@ try {
   const home = await fetchWhenReady(`${origin}/`);
   if (
     !home.ok ||
-    !(await home.text()).includes("Senior Software Engineer") ||
     !home.headers
       .get("content-security-policy")
       ?.includes("object-src 'none'") ||
@@ -46,6 +47,8 @@ try {
   ) {
     throw new Error(`Homepage smoke check failed with ${home.status}.`);
   }
+
+  checkHomepage(await home.text());
 
   const resume = await fetch(`${origin}/resume-builder`);
   if (!resume.ok || !resume.headers.get("x-robots-tag")?.includes("noindex")) {
@@ -73,7 +76,7 @@ try {
   }
 
   console.log(
-    "Standalone homepage, privacy, image, and redirect smoke passed.",
+    "Standalone homepage, SEO, privacy, image, and redirect smoke passed.",
   );
 } finally {
   server.kill("SIGTERM");

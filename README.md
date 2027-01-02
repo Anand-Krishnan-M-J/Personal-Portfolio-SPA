@@ -1,6 +1,6 @@
 # Anand Krishnan's Portfolio
 
-A standalone Next.js portfolio with an animated public homepage and a private-by-discoverability resume studio. The project uses TypeScript, Sass, React PDF, npm, and a small set of editable content files.
+A standalone Next.js portfolio with a statically generated public homepage and a private-by-discoverability resume studio. The project uses TypeScript, Sass, React PDF, npm, and a small set of editable content files.
 
 ## Requirements
 

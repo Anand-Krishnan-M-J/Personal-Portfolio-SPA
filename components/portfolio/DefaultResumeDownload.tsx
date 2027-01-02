@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import PortfolioIcon from "./PortfolioIcon";
 import type { DocumentProps } from "@react-pdf/renderer";
 
 import {
@@ -98,6 +99,7 @@ const DefaultResumeDownload = ({
       onClick={downloadResume}
       type="button"
     >
+      {!loading && !failed && <PortfolioIcon name="download" />}
       {label}
     </button>
   );

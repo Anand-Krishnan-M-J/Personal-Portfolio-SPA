@@ -85,42 +85,21 @@
       "mobileNavigationLabel": "Mobile navigation"
     },
     "hero": {
-      "headlineLead": "I engineer digital products",
-      "headlineEmphasis": "built to scale.",
-      "intro": "I pair thoughtful product engineering with practical AI to turn complex work into products people trust. At OpenTable, a Booking Holdings company, I build hospitality software with a global remote team and have earned back-to-back hackathon prizes, including 1st place in 2026. Previously, I helped scale UNIQLO's B2C commerce for millions worldwide.",
-      "primaryActionLabel": "Explore my experience",
-      "portraitIndex": "AK / 01",
+      "intro": "I build AI-assisted hospitality software at OpenTable. Previously, I helped scale UNIQLO’s global commerce platform.",
+      "primaryActionLabel": "View experience",
       "profileLocationLabel": "Based in India",
-      "profileStatement": "Product-minded engineering, worldwide.",
-      "experienceBadgeSuffix": "building for the web",
-      "scrollCueLabel": "View experience",
       "resumeAriaLabel": "Download Anand Krishnan's default resume as a PDF",
-      "resumeDefaultLabel": "Download CV ↗",
+      "resumeDefaultLabel": "Download CV",
       "resumePreparingCompactLabel": "Preparing CV…",
       "resumePreparingLabel": "Preparing default CV…",
       "resumeFailedLabel": "Resume unavailable — retry"
     },
     "impactAriaLabel": "Career impact highlights",
-    "mobile": {
-      "heroIntro": "I build reliable, AI-assisted products for global hospitality and commerce.",
-      "experienceHeading": "AI-assisted products at global scale.",
-      "experienceIntroSuffix": "building reliable products across hospitality and global commerce.",
-      "workIntro": "I turn unconventional ideas into polished browser experiments.",
-      "projectDescription": "Real-time 3D chess with multiplayer state and peer-to-peer video.",
-      "aboutBody": "I pair product judgment, reliable architecture, and thoughtful interaction—then mentor and ship.",
-      "skillsIntro": "A practical toolkit for designing, building, and operating reliable products.",
-      "contactIntro": "Open to ambitious product work and difficult engineering problems.",
-      "initiallyOpenSkillGroups": []
-    },
     "experience": {
-      "label": "Experience · Primary focus",
-      "heading": "Engineering at product scale, with AI in the loop.",
-      "tenurePrefix": "For",
-      "tenureSuffix": "I've turned complex commerce and product constraints into reliable software that customers trust and teams can evolve.",
-      "timelineNowLabel": "NOW",
-      "caseLabel": "EXPERIENCE",
-      "tenureLabel": "Tenure",
-      "openSourceLabel": "Open source contribution",
+      "heading": "Experience",
+      "tenureSuffix": "in software engineering",
+      "detailsLabel": "Achievements",
+      "openSourceLabel": "Open source",
       "openSourceAffiliation": {
         "name": "Y Combinator",
         "cohort": "Summer 2023",
@@ -129,42 +108,27 @@
       }
     },
     "work": {
-      "wordmark": "SELECTED WORK",
-      "label": "Personal work · Selected project",
-      "heading": "An experiment, thoughtfully engineered.",
-      "intro": "I enjoy exploring unconventional ideas, refining them into polished experiences, and learning through the process. Wizard's Chess grew from that curiosity.",
+      "heading": "Selected work",
+      "detailsLabel": "Technical details",
       "projectLinkLabel": "Visit Wizard's Chess live project - opens in a new tab",
-      "projectNumber": "01 / 01",
       "technologiesAriaLabel": "Technologies used",
       "visitLabel": "Visit live project"
     },
     "about": {
-      "label": "About · How I work",
-      "heading": "Clear thinking. Reliable systems. Thoughtful details.",
-      "body": "My best work sits between informed product decisions, dependable architecture, and the interaction details people actually feel. I mentor engineers, contribute to open source, and stay close to the craft from first idea to shipped product."
+      "heading": "About me",
+      "body": "I focus on frontend architecture and web performance with React and TypeScript. I also mentor engineers and contribute to open source."
     },
     "skills": {
-      "capabilitiesLabel": "Capabilities",
-      "heading": "From interface craft to production infrastructure.",
-      "intro": "The full toolkit behind the products I ship, organised by where each technology creates the most value."
+      "heading": "Skills",
+      "initiallyOpenSkillGroups": []
     },
     "contact": {
-      "atmosphereWord": "HELLO",
-      "label": "Start a conversation",
-      "heading": "Let's build something enduring.",
-      "intro": "I'm always interested in ambitious product work, thoughtful engineering teams, and difficult problems worth solving well.",
-      "emailActionLabel": "Email me",
-      "availabilityAriaLabel": "Availability",
-      "availabilityStatus": "Available for the right conversation",
-      "availabilityStatement": "Product engineering with depth and momentum.",
-      "locationStatement": "Based in India · Collaborating worldwide",
-      "emailLabel": "Email",
-      "networkLabel": "Network",
-      "codeLabel": "Code"
+      "heading": "Get in touch",
+      "intro": "Based in India and open to working with product teams worldwide."
     },
     "footer": {
       "credit": "Designed and engineered by Anand Krishnan M J.",
-      "backToTopLabel": "Back to top ↑"
+      "backToTopLabel": "Back to top"
     }
   },
   "metrics": [
@@ -237,7 +201,7 @@
       "domain": {
         "kind": "hospitality-platform",
         "eyebrow": "Hospitality · Global remote team",
-        "statement": "Building AI-assisted hospitality products with a global team for a platform serving more than 70,000 restaurants.",
+        "statement": "I build AI-assisted onboarding and account tools for a hospitality platform serving more than 70,000 restaurants.",
         "mobileStatement": "AI-assisted hospitality products for 70,000+ restaurants.",
         "exposureLabel": "Product impact",
         "marketLabel": "Restaurant market reach",
@@ -408,7 +372,7 @@
       "domain": {
         "kind": "global-commerce",
         "eyebrow": "Global B2C commerce · UNIQLO",
-        "statement": "Built B2C e-commerce experiences for UNIQLO, serving millions of customers worldwide.",
+        "statement": "I led frontend development for UNIQLO’s global B2C e-commerce platform and helped increase checkout conversion by 10%.",
         "mobileStatement": "B2C commerce for millions of customers worldwide.",
         "exposureLabel": "Commerce impact",
         "marketLabel": "UNIQLO global footprint",

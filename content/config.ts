@@ -316,15 +316,9 @@ const validateHomeCopy = (value: unknown, issues: string[]) => {
     [
       "hero",
       [
-        "headlineLead",
-        "headlineEmphasis",
         "intro",
         "primaryActionLabel",
-        "portraitIndex",
         "profileLocationLabel",
-        "profileStatement",
-        "experienceBadgeSuffix",
-        "scrollCueLabel",
         "resumeAriaLabel",
         "resumeDefaultLabel",
         "resumePreparingCompactLabel",
@@ -334,49 +328,21 @@ const validateHomeCopy = (value: unknown, issues: string[]) => {
     ],
     [
       "experience",
-      [
-        "label",
-        "heading",
-        "tenurePrefix",
-        "tenureSuffix",
-        "timelineNowLabel",
-        "caseLabel",
-        "tenureLabel",
-        "openSourceLabel",
-      ],
+      ["heading", "tenureSuffix", "detailsLabel", "openSourceLabel"],
     ],
     [
       "work",
       [
-        "wordmark",
-        "label",
         "heading",
-        "intro",
+        "detailsLabel",
         "projectLinkLabel",
-        "projectNumber",
         "technologiesAriaLabel",
         "visitLabel",
       ],
     ],
-    ["about", ["label", "heading", "body"]],
-    ["skills", ["capabilitiesLabel", "heading", "intro"]],
-    [
-      "contact",
-      [
-        "atmosphereWord",
-        "label",
-        "heading",
-        "intro",
-        "emailActionLabel",
-        "availabilityAriaLabel",
-        "availabilityStatus",
-        "availabilityStatement",
-        "locationStatement",
-        "emailLabel",
-        "networkLabel",
-        "codeLabel",
-      ],
-    ],
+    ["about", ["heading", "body"]],
+    ["skills", ["heading"]],
+    ["contact", ["heading", "intro"]],
     ["footer", ["credit", "backToTopLabel"]],
   ];
 
@@ -385,31 +351,16 @@ const validateHomeCopy = (value: unknown, issues: string[]) => {
     validateStringFields(section, fields, `home.${sectionName}`, issues);
   });
 
-  const mobile = recordAt(home.mobile, "home.mobile", issues);
-  validateStringFields(
-    mobile,
-    [
-      "heroIntro",
-      "experienceHeading",
-      "experienceIntroSuffix",
-      "workIntro",
-      "projectDescription",
-      "aboutBody",
-      "skillsIntro",
-      "contactIntro",
-    ],
-    "home.mobile",
-    issues,
-  );
+  const skills = recordAt(home.skills, "home.skills", issues);
   const initiallyOpenSkillGroups = stringArray(
-    mobile.initiallyOpenSkillGroups,
-    "home.mobile.initiallyOpenSkillGroups",
+    skills.initiallyOpenSkillGroups,
+    "home.skills.initiallyOpenSkillGroups",
     issues,
     true,
   );
   validateUnique(
     initiallyOpenSkillGroups,
-    "home.mobile.initiallyOpenSkillGroups",
+    "home.skills.initiallyOpenSkillGroups",
     issues,
   );
 
@@ -905,10 +856,10 @@ export const validatePortfolioBindings = (
 ) => {
   const issues: string[] = [];
   const skillGroupIds = new Set(config.skills.groups.map((group) => group.id));
-  config.home.mobile.initiallyOpenSkillGroups.forEach((groupId) => {
+  config.home.skills.initiallyOpenSkillGroups.forEach((groupId) => {
     if (!skillGroupIds.has(groupId)) {
       issues.push(
-        `home.mobile.initiallyOpenSkillGroups references unknown skill group "${groupId}".`,
+        `home.skills.initiallyOpenSkillGroups references unknown skill group "${groupId}".`,
       );
     }
   });

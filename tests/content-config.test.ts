@@ -396,21 +396,24 @@ test("skill and employer selectors preserve the CV source ordering", () => {
     assert.ok(responsibilities.includes(highlight.sourceResponsibility)),
   );
 
-  const publicRoleResponsibilities = orderedExperience.flatMap((employer) =>
-    (employer.roles ?? []).flatMap((role) => role.responsibilities ?? []),
-  );
-  assert.equal(publicRoleResponsibilities.length, 17);
+  assert.equal(orderedExperience.length, resumeData.experience.length);
+  for (const source of resumeData.experience) {
+    const published = orderedExperience.find(
+      (entry) => entry.company === source.company,
+    );
+    assert.deepEqual(published?.roles, source.roles);
+  }
 });
 
-test("mobile presentation stays concise and references real skill groups", () => {
-  const mobile = portfolioConfig.home.mobile;
+test("shared homepage copy stays concise and references real skill groups", () => {
+  const { hero, skills } = portfolioConfig.home;
   const skillGroupIds = new Set(
     portfolioConfig.skills.groups.map(({ id }) => id),
   );
-  assert.ok(mobile.heroIntro.length < portfolioConfig.home.hero.intro.length);
-  assert.deepEqual(mobile.initiallyOpenSkillGroups, []);
+  assert.ok(hero.intro.length <= 160);
+  assert.deepEqual(skills.initiallyOpenSkillGroups, []);
   assert.ok(
-    mobile.initiallyOpenSkillGroups.every((groupId) =>
+    skills.initiallyOpenSkillGroups.every((groupId) =>
       skillGroupIds.has(groupId),
     ),
   );
@@ -423,7 +426,7 @@ test("mobile presentation stays concise and references real skill groups", () =>
   );
 
   const unknownSkillGroup = cloneConfig();
-  unknownSkillGroup.home.mobile.initiallyOpenSkillGroups.push("unknown");
+  unknownSkillGroup.home.skills.initiallyOpenSkillGroups.push("unknown");
   const validated = validatePortfolioConfig(unknownSkillGroup);
   assert.throws(
     () => validatePortfolioBindings(validated, resumeData),
